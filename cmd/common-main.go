@@ -275,6 +275,10 @@ func initConsoleServer() (*consoleapi.Server, error) {
 	// register all APIs
 	server.ConfigureAPI()
 
+	// Yu Console: serve the new SPA and the /api/v1/yu admin API,
+	// passing the original console API (/api, /ws) through unchanged.
+	server.SetHandler(wrapConsoleHandler(server.GetHandler()))
+
 	consolePort, _ := strconv.Atoi(globalMinioConsolePort)
 
 	server.Host = globalMinioConsoleHost
