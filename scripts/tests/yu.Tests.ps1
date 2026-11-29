@@ -65,6 +65,20 @@ Describe 'menu and action names' {
     }
 }
 
+Describe 'Get-Hint' {
+    It 'names menu keys in the menu and panel buttons in the panel' {
+        $Ui = 'menu'
+        Get-Hint 'Run' | Should Be '菜单 6'
+        Get-Hint 'ServiceStart' | Should Be 'S → s'
+        Get-Hint 'AutostartToggle' | Should Be 'S → a'
+        $Ui = 'panel'
+        Get-Hint 'Run' | Should Be '「构建并运行」'
+        Get-Hint 'ServiceRestart' | Should Be '「重启服务」'
+        Get-Hint 'InstallDeps' | Should Be '完整菜单 2'
+        Get-Hint 'AutostartToggle' | Should Be '完整菜单 S → a'
+    }
+}
+
 Describe 'Test-MinVersion' {
     It 'compares tool versions' {
         Test-MinVersion '1.26.4' '1.24' | Should Be $true
@@ -79,8 +93,10 @@ Describe 'Get-ElevatedArguments' {
     It 'quotes paths and drops trailing backslashes' {
         $HomeDir = 'C:\my home\'
         $Exe = 'C:\a b\minio-yu.exe'
+        $Ui = 'panel'
         $a = Get-ElevatedArguments 'ServiceStart' 'C:\logs dir\x.log'
         $a | Should Match '-File "[^"]+\\yu\.ps1" -Run ServiceStart'
+        $a | Should Match ' -Ui panel '
         $a | Should Match '-HomeDir "C:\\my home" '
         $a | Should Match '-Exe "C:\\a b\\minio-yu\.exe" '
         $a | Should Match '-LogFile "C:\\logs dir\\x\.log"$'

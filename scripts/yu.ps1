@@ -15,7 +15,9 @@ param(
     [string]$Exe,
     [string]$Version,
     [string]$ShortcutDir,
-    [string]$LogFile
+    [string]$LogFile,
+    # 由 yu-panel.ps1 调用时为 panel：提示里写面板按钮名而不是菜单编号
+    [ValidateSet('menu', 'panel')][string]$Ui = 'menu'
 )
 
 $YuScript = Join-Path $PSScriptRoot 'yu.ps1'
@@ -67,6 +69,10 @@ $ServiceKeys = @{
     'i' = 'ServiceInstall'; 'u' = 'ServiceUninstall'; 'a' = 'AutostartToggle'
 }
 $AdminActions = @('ServiceStart', 'ServiceStop', 'ServiceRestart', 'ServiceInstall', 'ServiceUninstall', 'AutostartOn', 'AutostartOff')
+$PanelButtons = @{
+    BuildExe = '「构建并运行」'; Run = '「构建并运行」'; Open = '「打开控制台」'
+    ServiceStart = '「启动服务」'; ServiceStop = '「停止服务」'; ServiceRestart = '「重启服务」'
+}
 $script:LogPath = $null
 $script:Interactive = $false
 
@@ -236,7 +242,15 @@ function Test-Admin {
 
 function Get-ElevatedArguments([string]$Action, [string]$ChildLog) {
     $q = { param($s) '"' + $s.TrimEnd('\') + '"' }
-    "-NoProfile -ExecutionPolicy Bypass -File $(& $q $YuScript) -Run $Action -HomeDir $(& $q $HomeDir) -Exe $(& $q $Exe) -LogFile $(& $q $ChildLog)"
+    "-NoProfile -ExecutionPolicy Bypass -File $(& $q $YuScript) -Run $Action -HomeDir $(& $q $HomeDir) -Exe $(& $q $Exe) -Ui $Ui -LogFile $(& $q $ChildLog)"
+}
+
+# Get-Hint 返回执行某个动作的入口：菜单里是编号（菜单 6、S → s），面板里是按钮名。
+function Get-Hint([string]$Action) {
+    if ($Ui -eq 'panel' -and $PanelButtons.ContainsKey($Action)) { return $PanelButtons[$Action] }
+    $key = $MenuKeys.Keys | Where-Object { $MenuKeys[$_] -eq $Action } | Select-Object -First 1
+    $hint = if ($key) { $key } else { "S → $($ServiceKeys.Keys | Where-Object { $ServiceKeys[$_] -eq $Action } | Select-Object -First 1)" }
+    if ($Ui -eq 'panel') { "完整菜单 $hint" } elseif ($key) { "菜单 $key" } else { $hint }
 }
 
 # Invoke-Elevated 以管理员身份运行本脚本的同一动作，等待结束，回显其日志并返回退出码。
@@ -309,13 +323,13 @@ public static class YuNative {
 
 function Test-ExeBuilt {
     if (Test-Path -LiteralPath $Exe) { return $true }
-    Write-Fail "找不到 $Exe，请先构建 exe（菜单 4）"
+    Write-Fail "找不到 $Exe，请先构建 exe（$(Get-Hint BuildExe)）"
     $false
 }
 
 function Test-Initialized {
     if (Test-Path -LiteralPath (Join-Path $HomeDir 'config.env')) { return $true }
-    Write-Fail "尚未初始化（$HomeDir 下没有 config.env）：先前台运行（菜单 6）并在浏览器里完成初始化"
+    Write-Fail "尚未初始化（$HomeDir 下没有 config.env）：先前台运行（$(Get-Hint Run)）并在浏览器里完成初始化"
     $false
 }
 
@@ -372,15 +386,15 @@ function Invoke-YuCheckEnv {
             @{ Name = 'pnpm'; Cmd = 'pnpm'; Args = @('--version'); Pattern = '(\d+\.\d+\.\d+)'; Min = '9.0.2' },
             @{ Name = 'Git'; Cmd = 'git'; Args = @('--version'); Pattern = '(\d+\.\d+\.\d+)'; Min = '2.0' })) {
         $v = Get-ToolVersion $t.Cmd $t.Args $t.Pattern
-        if ($null -eq $v) { & $check fail "$($t.Name) 未安装（需要 ≥ $($t.Min)）" '菜单 2 可自动安装' }
+        if ($null -eq $v) { & $check fail "$($t.Name) 未安装（需要 ≥ $($t.Min)）" "$(Get-Hint InstallDeps) 可自动安装" }
         elseif (Test-MinVersion $v $t.Min) { & $check ok "$($t.Name) $v" }
-        else { & $check fail "$($t.Name) $v 版本过低（需要 ≥ $($t.Min)）" '菜单 2 可自动升级' }
+        else { & $check fail "$($t.Name) $v 版本过低（需要 ≥ $($t.Min)）" "$(Get-Hint InstallDeps) 可自动升级" }
     }
     if (Test-Path -LiteralPath (Join-Path $WebDir 'node_modules')) { & $check ok '前端依赖已安装' }
-    else { & $check warn '前端依赖未安装' '构建前端前需要安装：菜单 2' }
+    else { & $check warn '前端依赖未安装' "构建前端前需要安装：$(Get-Hint InstallDeps)" }
     if (Test-Path -LiteralPath $Exe) {
         & $check ok "已构建：$Exe（$(Get-ToolVersion $Exe @('version') '(minio-yu [^\r\n]*)')）"
-    } else { & $check warn "尚未构建 $Exe" '菜单 4 构建' }
+    } else { & $check warn "尚未构建 $Exe" "$(Get-Hint BuildExe) 构建" }
 
     $url = Get-ConfiguredUrl
     $info = Get-InstanceInfo $url
@@ -476,7 +490,7 @@ function Invoke-YuRun {
 
 function Invoke-YuDev {
     if (-not (Test-Path -LiteralPath (Join-Path $WebDir 'node_modules'))) {
-        Write-Fail '前端依赖未安装，请先安装依赖（菜单 2）'
+        Write-Fail "前端依赖未安装，请先安装依赖（$(Get-Hint InstallDeps)）"
         return 1
     }
     $url = Get-ConfiguredUrl
@@ -496,7 +510,7 @@ function Invoke-YuDev {
 function Invoke-YuOpen {
     $url = Get-ConfiguredUrl
     if (-not (Get-InstanceInfo $url)) {
-        Write-Fail "MinIO Yu 没有在运行（$url）：可以前台运行（菜单 6）或启动系统服务（S → s）"
+        Write-Fail "MinIO Yu 没有在运行（$url）：可以前台运行（$(Get-Hint Run)）或启动系统服务（$(Get-Hint ServiceStart)）"
         return 1
     }
     Start-Process "$url/"
@@ -508,7 +522,7 @@ function Invoke-YuServiceStart {
     if (-not ((Test-ExeBuilt) -and (Test-Initialized) -and (Test-NoDesktopInstance))) { return 1 }
     $st = Get-ServiceState
     if (-not $st) {
-        Write-Step '服务尚未安装：先安装并启动，开机自启保持关闭（可用 S → a 打开）'
+        Write-Step "服务尚未安装：先安装并启动，开机自启保持关闭（可用 $(Get-Hint AutostartToggle) 打开）"
         $code = Invoke-ExeService install
         if ($code) { return $code }
         return (Invoke-ExeService disable)
@@ -561,7 +575,7 @@ function Invoke-YuAutostartOn {
     $code = Invoke-ExeService enable
     if ($code) { return $code }
     $st = Get-ServiceState
-    if ($st -and -not $st.Running) { Write-Line '服务会在下次开机时自动启动；现在启动请选 S → s' DarkGray }
+    if ($st -and -not $st.Running) { Write-Line "服务会在下次开机时自动启动；现在启动请选 $(Get-Hint ServiceStart)" DarkGray }
     0
 }
 
@@ -630,7 +644,7 @@ function Invoke-YuResetPassword {
         if ($script:Interactive -and (Read-Host '系统服务正在运行，重启后新密码才生效。现在重启？(Y/n)').Trim() -notmatch '^[nN]') {
             return (Invoke-YuAction 'ServiceRestart')
         }
-        Write-Warn '系统服务正在运行，重启服务（S → r）后新密码生效'
+        Write-Warn "系统服务正在运行，重启服务（$(Get-Hint ServiceRestart)）后新密码生效"
     }
     0
 }
