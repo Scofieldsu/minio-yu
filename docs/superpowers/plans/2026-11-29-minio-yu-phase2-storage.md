@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 把 rpa-test-automation 的「文件存储」页完整搬进 minio-yu：Go 后端跑在 minio 进程内（`/api/v1/yu/storage/*` 与公开的 `/api/v1/yu/share/*`），前端移植 rpa 的存储页与全部弹窗/抽屉，新增免登录的公开分享页 `/s/:code`。
+**Goal:** 参考 at-web 的「文件存储」页，在 minio-yu 里实现完整的文件存储：Go 后端跑在 minio 进程内（`/api/v1/yu/storage/*` 与公开的 `/api/v1/yu/share/*`），前端实现存储页与全部弹窗/抽屉，新增免登录的公开分享页 `/s/:code`。
 
-**Architecture:** 后端放在 `cmd/yu-storage-*.go`。普通操作用登录用户 STS 凭证的 minio-go 客户端访问本机 S3（权限完全由 MinIO 策略决定）；回收站读写、公开分享下载用 root 凭证客户端，执行前做范围校验。对象操作经一个窄接口 `yuS3` 调用，单元测试用内存实现。回收站索引、分享记录、操作记录存 `.minio.sys/config/yu/`。上传/下载经控制台同源流式转发（替代 rpa 的 presigned URL），浏览器带 cookie 即可。前端从 rpa `web-vben/src/views/rpa/storage/*` 移植，文案全部走 i18n。
+**Architecture:** 后端放在 `cmd/yu-storage-*.go`。普通操作用登录用户 STS 凭证的 minio-go 客户端访问本机 S3（权限完全由 MinIO 策略决定）；回收站读写、公开分享下载用 root 凭证客户端，执行前做范围校验。对象操作经一个窄接口 `yuS3` 调用，单元测试用内存实现。回收站索引、分享记录、操作记录存 `.minio.sys/config/yu/`。上传/下载经控制台同源流式转发（不用 presigned URL），浏览器带 cookie 即可。前端的交互与样式参照 at-web 的「文件存储」页，文案全部走 i18n。
 
 **Tech Stack:** Go 1.26、minio-go v7.0.91、`golang.org/x/text`（GB18030 解码）、`archive/zip`；Vue 3 + Vben + Ant Design Vue 4 + vue-i18n。
 
@@ -16,10 +16,9 @@
 - 不提交 `.tmp/`、`dist/`、`pkg/yuconsoleassets/dist`、`.claude/`。
 
 **与规范的差异（有意为之）：**
-1. 分享提取码明文存在 `.minio.sys/config/yu/shares.json`，只返回给创建人和管理员。原因：保留 rpa「我的分享」里随时复制链接和提取码的功能；4–8 位提取码做 bcrypt 也挡不住离线穷举。防在线猜测：同一分享码 + IP 10 分钟内失败 10 次返回 429。
-2. 有效期选项沿用 rpa：1 小时 / 1 天 / 7 天 / 30 天 / 永久（规范的超集）。
+1. 分享提取码明文存在 `.minio.sys/config/yu/shares.json`，只返回给创建人和管理员。原因：「我的分享」里要能随时复制链接和提取码；4–8 位提取码做 bcrypt 也挡不住离线穷举。防在线猜测：同一分享码 + IP 10 分钟内失败 10 次返回 429。
+2. 有效期选项：1 小时 / 1 天 / 7 天 / 30 天 / 永久（规范的超集）。
 3. 上传逐个文件记操作记录会刷屏：缓冲区里同一人、同一桶、10 秒内的连续 upload 合并成一条（`count` 累加，`paths` 最多保留 50 条）。
-4. rpa 的「平台安装包」检查、`system/platform` 字段是 rpa 业务，不移植。
 
 ---
 
@@ -43,7 +42,7 @@
 - `cmd/yu-console-middleware.go`：`/s/<code>` 302 到 `/#/s/<code>`；启动后台循环 `yuStorageStart`。
 
 **前端 `web-console/`（新增）**
-- `src/api/storage.ts`：类型 + 接口（与 rpa 同名函数，路径改为 `/yu/storage/...`；下载地址同步拼接；上传 `PUT` 带进度）。
+- `src/api/storage.ts`：类型 + 接口（路径为 `/yu/storage/...`；下载地址同步拼接；上传 `PUT` 带进度）。
 - `src/api/share.ts`：公开分享接口。
 - `src/views/storage/{index.vue,utils.ts,useUploadQueue.ts}`、`src/views/storage/components/{AuditDrawer,ConflictModal,DeleteBucketModal,MoveModal,PreviewDrawer,ShareModal,SharesDrawer,TrashDrawer,UploadPanel}.vue`。
 - `src/views/share/index.vue`：公开分享页。
@@ -55,7 +54,7 @@
 
 ## 接口约定（前后端共同遵守）
 
-已登录，前缀 `/api/v1/yu/storage`。JSON 字段名沿用 rpa（前端组件可原样搬）：
+已登录，前缀 `/api/v1/yu/storage`：
 
 | 方法 | 路径 | 请求 | 响应 |
 | --- | --- | --- | --- |
@@ -227,14 +226,14 @@ func yuShareURL(r *http.Request, code string) string   // 回环地址换成局�
 **Files:** 新建 `src/api/storage.ts`、`src/api/share.ts`、`src/views/storage/utils.ts`、`src/views/storage/useUploadQueue.ts`、`src/router/routes/modules/storage.ts`；改 `src/locales/lang/{zh-CN,en}/yu.json`、`routes/yu.json`
 
 - [ ] **Step 1：** `storage.ts` 按上面的接口约定写；`downloadUrl(bucket, path, inline)` 同步拼接 `/api/v1/yu/storage/...`；`uploadObject(bucket, path, file, onProgress, signal)` 用 `http.put`，`timeout: 0`。
-- [ ] **Step 2：** `utils.ts` 从 rpa 移植，去掉平台徽标与安装包逻辑，`TRASH_BUCKET='yu-trash'`，`formatDate` 跟随当前语言，`runJob/waitJob` 文案走 i18n；`useUploadQueue.ts` 改为直接 PUT 到控制台。
+- [ ] **Step 2：** `utils.ts`：`TRASH_BUCKET='yu-trash'`，`formatDate` 跟随当前语言，`runJob/waitJob` 文案走 i18n；`useUploadQueue.ts` 直接 PUT 到控制台。
 - [ ] **Step 3：** 路由 `/storage/index`（`StorageIndex`，`meta.color: 'green'`，无 roles，orderNo 20）；中英文案。
 
-### Task 7：存储页与组件移植
+### Task 7：存储页与组件
 
 **Files:** 新建 `src/views/storage/index.vue` 与 `components/*.vue`（9 个）
 
-- [ ] **Step 1：** 按 rpa 原样移植结构、交互和样式（变量体系一致），删掉平台安装包相关代码；所有文案换 `t('yu.storage.…')`；`Intl.Collator` 与日期格式跟随语言；审计抽屉的动作名用 `t('yu.storage.actions.<key>')`。
+- [ ] **Step 1：** 结构、交互和样式参照 at-web 的「文件存储」页，样式变量沿用 at-web-theme-kit；所有文案换 `t('yu.storage.…')`；`Intl.Collator` 与日期格式跟随语言；审计抽屉的动作名用 `t('yu.storage.actions.<key>')`。
 - [ ] **Step 2：** `vue-tsc` 只看新文件无错误；dev 下手动走一遍。
 
 ### Task 8：公开分享页

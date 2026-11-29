@@ -318,7 +318,7 @@ mc ls yu
 
 MinIO Yu 基于 [MinIO](https://github.com/minio/minio)，存储引擎和 S3 接口来自上游。上游仓库已停止维护，原 README 存档在 [docs/minio-upstream-README.md](docs/minio-upstream-README.md)。
 
-前端使用 [Vue 3](https://vuejs.org/)、[Vite](https://vitejs.dev/) 和 [Ant Design Vue](https://antdv.com/)。
+前端基于 [at-web-theme-kit](https://github.com/Scofieldsu/at-web-theme-kit) 的起步工程与四套主题，界面风格与文件存储页参考 [at-web](https://github.com/Scofieldsu/at-web)，使用 [Vue 3](https://vuejs.org/)、[Vite](https://vitejs.dev/) 和 [Ant Design Vue](https://antdv.com/)。
 
 ## 许可证
 

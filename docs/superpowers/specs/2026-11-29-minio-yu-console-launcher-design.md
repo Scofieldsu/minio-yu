@@ -8,10 +8,10 @@
 
 ## 一、目标
 
-1. **前端重做**：参照 rpa-test-automation 的界面风格与主题，重做 minio-yu 的 Web 控制台。
-2. **文件存储**：把 rpa-test-automation「文件存储」页的功能搬到 minio-yu，后端用 Go 实现。
+1. **前端重做**：参照 at-web 的界面风格和 at-web-theme-kit 的主题与设计规则，重做 minio-yu 的 Web 控制台。
+2. **文件存储**：参考 at-web 的「文件存储」页，在 minio-yu 里实现完整的文件存储功能，后端用 Go 实现。
 3. **开箱即用**：用户下载一个 exe，双击后在浏览器里设置初始值，即可使用；可在页面上启动 / 停止 / 重启服务、开关开机自启。
-4. **源码快捷启动**：下载源码的用户通过快捷脚本完成环境检查、构建、运行、服务管理等，脚本提供与 rpa-test-automation 相同风格的多功能菜单。
+4. **源码快捷启动**：下载源码的用户通过快捷脚本完成环境检查、构建、运行、服务管理等，脚本提供多功能菜单。
 5. **打包优化**：单文件发布，前端未改动时跳过前端构建，提供只编 Windows 的快速模式。
 
 ### 非目标
@@ -19,7 +19,6 @@
 - macOS 支持（托盘需在 Mac 上原生编译，暂不做）。
 - 多节点分布式部署下元数据的强一致（按单节点设计，用命名空间锁兜底）。
 - UPX 压缩 exe（易被杀毒软件误报）。
-- rpa 存储页里与 RPA 安装包相关的功能：平台标记、安装包版本检查。
 
 ### 已确认的决策
 
@@ -102,7 +101,7 @@ web-console/src/
 ├── api/            console.ts  yu.ts  storage.ts  launcher.ts
 ├── views/
 │   ├── dashboard/                 概览
-│   ├── storage/                   文件存储（移植自 rpa，含 components/、useUploadQueue.ts、utils.ts）
+│   ├── storage/                   文件存储（参考 at-web，含 components/、useUploadQueue.ts、utils.ts）
 │   ├── iam/  users/ groups/ policies/ access-keys/
 │   ├── system/  service/ config/
 │   ├── setup/                     初始化向导
@@ -118,14 +117,14 @@ web-console/src/
 ### 3.2 主题与语言
 
 - 四套主题全部保留：晴空（默认）、曜石、水墨、绯红。顶栏主题切换，登录页、初始化向导、公开分享页都跟随主题。页面严格遵守 kit 的 `docs/02-core-rules.md`（颜色只写令牌、卡片无阴影、单一根元素等）。
-- 中英文切换：顶栏语言选择器，默认中文，选择保存在本地。所有页面文案进语言包，包括移植的存储页（rpa 原代码中文写死，需抽取）和公开分享页。
+- 中英文切换：顶栏语言选择器，默认中文，选择保存在本地。所有页面文案进语言包，包括文件存储页和公开分享页。
 
 ### 3.3 菜单
 
 | 一级菜单 | 色相 | 内容 | 可见范围 |
 | --- | --- | --- | --- |
 | 概览 | indigo | 服务状态（仅 root）、容量、桶数 / 对象数、最近操作 | 所有人（普通用户只看到自己可见的桶与自己的操作） |
-| 文件存储 | green | 移植的 rpa 存储页，取代现有「存储桶」页 | 所有人，按 MinIO 策略过滤 |
+| 文件存储 | green | 参考 at-web「文件存储」页实现，取代现有「存储桶」页 | 所有人，按 MinIO 策略过滤 |
 | 访问控制 | violet | 中心页：用户 / 组 / 策略 / 访问密钥 四个标签，迁移现有 React 页 | 管理员 |
 | 系统 | blue | 服务管理、配置 | 启动器会话（root） |
 
@@ -306,8 +305,6 @@ internal/yulauncher/
 ---
 
 ## 六、源码快捷脚本
-
-结构对照 rpa-test-automation 的 `setup.bat` → `setup.ps1` → `service-panel.ps1`。
 
 - **`scripts/yu.bat`**：纯 ASCII（避免 GBK 代码页解析中文出错），双击进入菜单，参数原样透传给 `yu.ps1`，失败时保留窗口。不预先提权。
 - **`scripts/yu.ps1`**：分组编号菜单，执行结果用 ✓ / ✗ 显示，日志写到 `scripts/logs/yu-<时间>.log`。只有服务相关动作单独以管理员身份拉起自身执行。
