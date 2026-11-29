@@ -63,7 +63,7 @@ scripts/build-release.sh --version v1.0.0       # 发布 → dist/v1.0.0/
 | 任务 | 运行环境 | 内容 |
 | --- | --- | --- |
 | 前端 | ubuntu | 校验版本号；`pnpm build:embed`；上传前端产物 |
-| Windows exe | windows | 下载前端产物；`build-release.ps1 -SkipWeb -Targets windows`；检查 `version` 输出与 exe 版本信息；`go test ./internal/yulauncher/... ./scripts/winres/...`；Pester 脚本测试 |
+| Windows exe | windows | 下载前端产物；`build-release.ps1 -SkipWeb -Targets windows`；检查 `version` 输出与 exe 版本信息；以 `scripts/fakeexplorer` 编译的 `explorer.exe` 为父进程运行，确认双击启动不被拦截；`go test ./internal/yulauncher/... ./scripts/winres/...`；Pester 脚本测试 |
 | Linux tar.gz | ubuntu | 下载前端产物；`bash -n` 与 `scripts/tests/yu.test.sh`；`build-release.sh --skip-web --targets linux`；解包后检查 `version`，用 `yu.sh` 跑 `CheckEnv`、`Run`、`Stop`；`go test ./internal/yulauncher/...` |
 | 草稿 Release | ubuntu | 合并两个平台的产物，重新生成 `SHA256SUMS.txt`，创建草稿 Release（版本号带 `-` 时标为预发布） |
 

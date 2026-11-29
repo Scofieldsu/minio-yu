@@ -285,3 +285,6 @@ require (
 	google.golang.org/grpc v1.72.0 // indirect
 	google.golang.org/protobuf v1.36.6 // indirect
 )
+
+// minio 与 mc 的 init 会拦截资源管理器双击，挡住启动器的桌面模式，见 third_party/mousetrap
+replace github.com/inconshreveable/mousetrap => ./third_party/mousetrap

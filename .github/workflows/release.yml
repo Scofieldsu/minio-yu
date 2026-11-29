@@ -100,6 +100,18 @@ jobs:
           "ProductName=$($info.ProductName) ProductVersion=$($info.ProductVersion) FileVersion=$($info.FileVersion)"
           if ($info.ProductVersion -ne $env:VERSION) { throw 'missing version resource' }
 
+      - name: 双击启动检查
+        shell: powershell
+        run: |
+          # explorer.exe is scripts/fakeexplorer, so the exe starts the way a double-click starts it
+          $fake = "$env:RUNNER_TEMP\fake\explorer.exe"
+          go build -o $fake ./scripts/fakeexplorer
+          if ($LASTEXITCODE) { throw 'go build fakeexplorer failed' }
+          $exe = "dist\$env:VERSION\minio-yu-$env:VERSION-windows-amd64.exe"
+          $out = (& $fake $exe version | Out-String).Trim()
+          $out
+          if ($out -ne "minio-yu $env:VERSION (windows/amd64)") { throw "blocked when started by Explorer: $out" }
+
       - name: Go 测试
         run: go test ./internal/yulauncher/... ./scripts/winres/...
 
