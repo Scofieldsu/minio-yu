@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.png" width="96" alt="MinIO Yu">
+<img src="docs/images/logo.svg" width="96" alt="MinIO Yu">
 
 # MinIO Yu
 
