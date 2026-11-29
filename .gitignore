@@ -54,3 +54,8 @@ s3-verify
 xattr
 xl-meta
 .superpowers/
+/dist/
+/.tmp/
+/run/
+launcher/config.env
+launcher/logs/

@@ -1,0 +1,88 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Design tokens — Yu Console warm minimal palette */
+    --background: 36 14% 97%;       /* #f8f7f6 warm paper */
+    --foreground: 30 18% 9%;        /* #1a1612 warm ink */
+
+    --card: 0 0% 100%;              /* #ffffff pure white card surface */
+    --card-foreground: 30 18% 9%;
+
+    --border: 33 13% 88%;           /* #e5e1dc warm stone */
+    --input: 33 13% 88%;
+    --ring: 29 81% 53%;             /* amber focus ring */
+
+    --primary: 29 81% 53%;          /* #e87c26 amber */
+    --primary-foreground: 30 18% 9%;   /* dark text on amber — intentional */
+
+    --secondary: 33 13% 92%;
+    --secondary-foreground: 30 18% 9%;
+
+    --muted: 33 13% 95%;
+    --muted-foreground: 27 7% 49%;  /* #857d75 quiet text */
+
+    --accent: 33 13% 95%;
+    --accent-foreground: 30 18% 9%;
+
+    --destructive: 6 64% 46%;       /* #c0392b red */
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 147 46% 33%;         /* #2d7a4f green */
+    --success-foreground: 0 0% 100%;
+
+    --radius: 0.5rem;               /* 8px */
+
+    /* Sidebar specific */
+    --sidebar-width: 220px;
+
+    /* Font stack — IBM Plex with CJK fallbacks */
+    font-family: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei',
+      'Hiragino Sans GB', sans-serif;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    margin: 0;
+  }
+
+  /* Identifier-class typography — bucket names, keys, paths */
+  .font-id {
+    font-family: 'IBM Plex Mono', 'JetBrains Mono', Consolas, monospace;
+    font-size: 0.875em;
+    letter-spacing: 0;
+  }
+
+  /* Thin scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--background)); }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+}
+
+@layer utilities {
+  /* Amber accent bar — 4px left border for active sidebar items */
+  .border-l-amber {
+    border-left: 3px solid hsl(var(--primary));
+  }
+}

@@ -50,7 +50,7 @@ import (
 	"io/fs"
 )
 
-//go:embed dist
+//go:embed all:dist
 var assets embed.FS
 
 // GetAssets 返回嵌入的前端静态资源
@@ -414,9 +414,10 @@ cd web-console
 npm install
 ```
 
-- [ ] **Step 2: 安装核心依赖**
+- [ ] **Step 2: 锁定 React 版本并安装核心依赖**
 
 ```bash
+npm install react@18.3.1 react-dom@18.3.1
 npm install react-router-dom@6.30.1 axios@1.7.0 \
   @tanstack/react-query@5.0.0 \
   i18next@24.0.0 react-i18next@15.0.0 \
@@ -450,7 +451,7 @@ export default defineConfig({
   },
   build: {
     outDir: '../pkg/yuconsoleassets/dist',
-    emptyOutDir: true,
+    // emptyOutDir: true,  // 先关闭，避免清空 .gitkeep
   },
 })
 ```

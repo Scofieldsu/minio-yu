@@ -1,0 +1,68 @@
+{
+  "common": {
+    "confirm": "确认",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "save": "保存",
+    "create": "创建",
+    "search": "搜索",
+    "refresh": "刷新",
+    "loading": "加载中...",
+    "noData": "暂无数据",
+    "noResults": "无匹配项",
+    "selectedCount": "已选 {{count}} 项",
+    "logout": "退出登录"
+  },
+  "login": {
+    "title": "MinIO Yu Console",
+    "subtitle": "企业级对象存储管理",
+    "accessKey": "AccessKey",
+    "secretKey": "SecretKey",
+    "loginButton": "登录",
+    "loginFailed": "登录失败，请检查凭证",
+    "dataShard": "数据块",
+    "parityShard": "校验块",
+    "ecNote": "每个对象被切成 6 个数据块和 2 个校验块，分散写入不同磁盘。任意 2 块丢失，数据仍可完整读回。"
+  },
+  "nav": {
+    "dashboard": "仪表盘",
+    "buckets": "存储桶",
+    "users": "用户管理",
+    "groups": "组管理",
+    "policies": "策略管理",
+    "accessKeys": "访问密钥",
+    "settings": "系统设置"
+  },
+  "dashboard": {
+    "title": "仪表盘",
+    "capacity": "存储容量",
+    "used": "已用",
+    "total": "总容量",
+    "buckets": "存储桶",
+    "objects": "对象数",
+    "servers": "服务器"
+  },
+  "buckets": {
+    "title": "存储桶",
+    "name": "名称",
+    "createdAt": "创建时间",
+    "objects": "对象数",
+    "size": "大小",
+    "createBucket": "创建存储桶",
+    "deleteBucket": "删除存储桶",
+    "bucketName": "存储桶名称",
+    "deleteConfirm": "确认删除存储桶 {{name}}？"
+  },
+  "objects": {
+    "title": "对象浏览器",
+    "name": "名称",
+    "size": "大小",
+    "lastModified": "最后修改",
+    "upload": "上传",
+    "download": "下载",
+    "delete": "删除",
+    "createFolder": "新建文件夹",
+    "folderName": "文件夹名称"
+  }
+}

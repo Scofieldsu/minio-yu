@@ -1,0 +1,128 @@
+# MinIO Yu Release
+# 在 git tag 推送时触发，交叉编译并发布 GitHub Release
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g. v1.0.0-test)'
+        required: true
+
+permissions:
+  contents: write  # 创建 Release
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-amd64
+          - os: macos-latest
+            name: darwin
+          - os: ubuntu-latest
+            name: linux-amd64
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Set VERSION
+        id: version
+        shell: bash
+        run: |
+          if [[ -n "${{ github.event.inputs.version }}" ]]; then
+            echo "VERSION=${{ github.event.inputs.version }}" >> $GITHUB_ENV
+          else
+            echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+          fi
+
+      - name: Build MinIO (all platforms)
+        shell: bash
+        run: |
+          mkdir -p dist
+          case "$RUNNER_OS" in
+            Windows) PLATS="windows/amd64" ;;
+            macOS)   PLATS="darwin/amd64 darwin/arm64" ;;
+            *)       PLATS="linux/amd64" ;;
+          esac
+          for plat in $PLATS; do
+            GOOS="${plat%/*}" GOARCH="${plat#*/}" EXT=""
+            [[ "$GOOS" == "windows" ]] && EXT=".exe"
+            OUT="dist/minio-$GOOS-$GOARCH$EXT"
+            echo "Building $OUT"
+            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" \
+              go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$OUT" .
+          done
+
+      - name: Build Launcher
+        shell: bash
+        working-directory: launcher
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
+              go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
+              -o ../dist/minio-yu-windows-amd64.exe .
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            for arch in amd64 arm64; do
+              CGO_ENABLED=1 GOOS=darwin GOARCH=$arch \
+                go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
+                -o ../dist/minio-yu-darwin-$arch .
+            done
+          else
+            sudo apt-get update && sudo apt-get install -y libayatana-appindicator3-dev
+            CGO_ENABLED=1 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
+              -o ../dist/minio-yu-linux-amd64 .
+          fi
+
+      - name: Package
+        shell: bash
+        run: |
+          cd dist
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            mkdir pkg && cp minio-windows-amd64.exe pkg/minio.exe && cp minio-yu-windows-amd64.exe pkg/minio-yu.exe
+            7z a -tzip minio-yu-$VERSION-windows-amd64.zip ./pkg/*
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            for arch in amd64 arm64; do
+              mkdir pkg && cp minio-darwin-$arch pkg/minio && cp minio-yu-darwin-$arch pkg/minio-yu && chmod +x pkg/*
+              tar czf minio-yu-$VERSION-darwin-$arch.tar.gz -C pkg .
+              rm -rf pkg
+            done
+          else
+            mkdir pkg && cp minio-linux-amd64 pkg/minio && cp minio-yu-linux-amd64 pkg/minio-yu && chmod +x pkg/*
+            tar czf minio-yu-$VERSION-linux-amd64.tar.gz -C pkg .
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          draft: true  # 手动发布，审查后再 publish
+          generate_release_notes: true
+

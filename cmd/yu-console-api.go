@@ -45,17 +45,28 @@ func handleYuAPI(w http.ResponseWriter, r *http.Request) {
 		yuHandleUsers(w, r, mc)
 	case strings.HasPrefix(path, "/api/v1/yu/groups"):
 		yuHandleGroups(w, r, mc)
-	case path == "/api/v1/yu/policies/attach":
+	case path == "/api/v1/yu/policies/attach" || path == "/api/v1/yu/policies/detach":
 		yuHandlePolicyAttach(w, r, mc)
 	case strings.HasPrefix(path, "/api/v1/yu/policies"):
 		yuHandlePolicies(w, r, mc)
 	case strings.HasPrefix(path, "/api/v1/yu/access-keys"):
 		yuHandleAccessKeys(w, r, mc)
+	case strings.HasPrefix(path, "/api/v1/yu/buckets"):
+		yuHandleBuckets(w, r, claims)
+	case path == "/api/v1/yu/capacity":
+		yuHandleCapacity(w, r, mc)
 	case strings.HasPrefix(path, "/api/v1/yu/config"):
 		yuHandleConfig(w, r, mc)
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+// yuAdminError 统一处理 madmin 错误并响应
+func yuAdminError(w http.ResponseWriter, err error) {
+	// madmin 错误通常包含 HTTP 状态码，这里简化为 500
+	// 更完善的处理应解析 err 内容判断 404/403/409 等
+	yuError(w, http.StatusInternalServerError, err.Error())
 }
 
 // yuError 返回 JSON 错误响应
