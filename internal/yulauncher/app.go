@@ -449,21 +449,28 @@ func addrPort(addr string) int {
 
 // pingLauncher 判断 addr 上是否已有 minio-yu 启动器。
 func pingLauncher(addr string) (string, bool) {
+	base, _, ok := launcherInfo(addr)
+	return base, ok
+}
+
+// launcherInfo 请求 addr 上的 /api/launcher/ping，返回访问地址与运行方式。
+func launcherInfo(addr string) (base, mode string, ok bool) {
 	if addrPort(addr) == 0 {
-		return "", false
+		return "", "", false
 	}
-	base := "http://" + loopbackHostPort(addr) + "/"
+	base = "http://" + loopbackHostPort(addr) + "/"
 	client := &http.Client{Timeout: 1500 * time.Millisecond}
 	resp, err := client.Get(base + "api/launcher/ping")
 	if err != nil {
-		return "", false
+		return "", "", false
 	}
 	defer resp.Body.Close()
 	var v struct {
-		App string `json:"app"`
+		App  string `json:"app"`
+		Mode string `json:"mode"`
 	}
 	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&v) != nil {
-		return "", false
+		return "", "", false
 	}
-	return base, v.App == "minio-yu"
+	return base, v.Mode, v.App == "minio-yu"
 }

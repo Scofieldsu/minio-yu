@@ -44,6 +44,7 @@ const usage = `MinIO Yu 文件存储
   minio-yu                      Windows 双击：后台运行并显示托盘；Linux：同 run
   minio-yu run [--home 目录]     前台运行（Ctrl+C 退出）
   minio-yu setup [--home 目录]   在终端完成初始化（无桌面环境时使用）
+  minio-yu passwd [--home 目录]  重置管理员密码（需先退出桌面 / 前台运行的程序）
   minio-yu service <操作> [--home 目录]
       install     安装为系统服务并启动（开机自启，需管理员/root）
       uninstall   卸载系统服务
@@ -63,7 +64,7 @@ func IsLauncherCommand(args []string) bool {
 		return true
 	}
 	switch args[1] {
-	case "run", "desktop", "setup", "service", "version", "help", "-h", "--help":
+	case "run", "desktop", "setup", "passwd", "service", "version", "help", "-h", "--help":
 		return true
 	}
 	return false
@@ -85,6 +86,8 @@ func Main(args []string) (code int, handled bool) {
 		return cmdDesktop(rest), true
 	case "setup":
 		return cmdSetup(rest), true
+	case "passwd":
+		return cmdPasswd(rest), true
 	case "service":
 		return cmdService(rest), true
 	case "version":
@@ -230,20 +233,8 @@ func cmdSetup(args []string) int {
 		return 1
 	}
 	in := bufio.NewReader(os.Stdin)
-	readSecret := func() (string, error) {
-		if term.IsTerminal(int(os.Stdin.Fd())) {
-			b, err := term.ReadPassword(int(os.Stdin.Fd()))
-			fmt.Println()
-			return string(b), err
-		}
-		line, err := in.ReadString('\n')
-		if err != nil && line == "" {
-			return "", err
-		}
-		return strings.TrimRight(line, "\r\n"), nil
-	}
 	fmt.Printf("MinIO Yu 初始化（目录：%s）\n\n", f.home)
-	initial, err := setup.RunTerminal(in, os.Stdout, setup.Env{Home: f.home, ServiceSupported: service.Supported()}, readSecret)
+	initial, err := setup.RunTerminal(in, os.Stdout, setup.Env{Home: f.home, ServiceSupported: service.Supported()}, secretReader(in))
 	if err != nil {
 		return fail(err)
 	}
@@ -259,6 +250,55 @@ func cmdSetup(args []string) int {
 		fmt.Printf("安装为系统服务:     sudo %s service install --home %s\n", exe, f.home)
 	}
 	fmt.Printf("浏览器访问:         %s\n", displayURL(initial.WebAddress, "")+"/")
+	return 0
+}
+
+// secretReader 在终端里隐藏输入；stdin 不是终端（脚本管道）时按行读取。
+func secretReader(in *bufio.Reader) func() (string, error) {
+	return func() (string, error) {
+		if term.IsTerminal(int(os.Stdin.Fd())) {
+			b, err := term.ReadPassword(int(os.Stdin.Fd()))
+			fmt.Println()
+			return string(b), err
+		}
+		line, err := in.ReadString('\n')
+		if err != nil && line == "" {
+			return "", err
+		}
+		return strings.TrimRight(line, "\r\n"), nil
+	}
+}
+
+func cmdPasswd(args []string) int {
+	f, err := parseFlags("passwd", args)
+	if err != nil {
+		return fail(err)
+	}
+	readSecret := secretReader(bufio.NewReader(os.Stdin))
+	fmt.Printf("重置管理员密码（目录：%s）\n新密码: ", f.home)
+	p1, err := readSecret()
+	if err != nil {
+		return fail(err)
+	}
+	fmt.Print("再次输入: ")
+	p2, err := readSecret()
+	if err != nil {
+		return fail(err)
+	}
+	if p1 != p2 {
+		return fail(errors.New("两次输入的密码不一致"))
+	}
+	res, err := ResetPassword(f.home, p1, probeLauncher)
+	if err != nil {
+		return fail(err)
+	}
+	fmt.Println("已更新管理员密码")
+	if res.ServiceRunning {
+		exe, _ := executable()
+		fmt.Printf("请重启系统服务使新密码生效：%s service restart --home %s（需管理员）\n", exe, f.home)
+	} else {
+		fmt.Println("下次启动时生效")
+	}
 	return 0
 }
 

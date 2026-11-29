@@ -260,7 +260,7 @@ func TestDisplayURL(t *testing.T) {
 }
 
 func TestIsLauncherCommand(t *testing.T) {
-	for _, args := range [][]string{{"minio-yu"}, {"minio-yu", "run"}, {"minio-yu", "service", "status"}, {"minio-yu", "setup"}, {"minio-yu", "--help"}} {
+	for _, args := range [][]string{{"minio-yu"}, {"minio-yu", "run"}, {"minio-yu", "service", "status"}, {"minio-yu", "setup"}, {"minio-yu", "passwd"}, {"minio-yu", "--help"}} {
 		if !IsLauncherCommand(args) {
 			t.Errorf("%v should be handled by the launcher", args)
 		}
