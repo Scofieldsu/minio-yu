@@ -38,5 +38,8 @@ func IsElevated() bool { return false }
 // RunElevated 在不支持的系统上不可用。
 func RunElevated(string, []string, string) error { return ErrUnsupported }
 
+// KillPID 在不支持的系统上不做任何事。
+func KillPID(int) error { return nil }
+
 // WaitPID 在不支持的系统上立即返回。
 func WaitPID(int, time.Duration) error { return nil }

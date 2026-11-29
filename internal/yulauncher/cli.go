@@ -348,7 +348,13 @@ func serviceEnable(svc *service.Manager, f cliFlags, hasConfig bool) int {
 		return 0
 	}
 	if err := service.WaitPID(f.takeover, 2*time.Minute); err != nil {
-		return fail(err)
+		// 桌面实例已同意退出却迟迟不退：强制结束它，避免服务装好了却没人运行
+		if err := service.KillPID(f.takeover); err != nil {
+			return fail(err)
+		}
+		if err := service.WaitPID(f.takeover, 15*time.Second); err != nil {
+			return fail(err)
+		}
 	}
 	if st, err := svc.Query(); err == nil && !st.Running {
 		if err := svc.Start(); err != nil {

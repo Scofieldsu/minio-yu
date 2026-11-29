@@ -88,6 +88,14 @@ func RunElevated(exe string, args []string, _ string) error {
 	return fmt.Errorf("需要 root 权限，请执行: sudo %s %s", exe, commandLine(args))
 }
 
+// KillPID 强制结束指定进程；进程已不存在时返回 nil。
+func KillPID(pid int) error {
+	if err := syscall.Kill(pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
+		return err
+	}
+	return nil
+}
+
 // WaitPID 等待指定进程退出。
 func WaitPID(pid int, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)

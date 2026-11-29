@@ -19,27 +19,55 @@ package tray
 
 import (
 	_ "embed"
+	"log"
 	"sync"
 	"time"
 
 	"github.com/getlantern/systray"
+	"golang.org/x/sys/windows"
 )
 
 //go:embed icon.ico
 var icon []byte
 
+const wmQuit = 0x0012
+
+var procPostThreadMessage = windows.NewLazySystemDLL("user32.dll").NewProc("PostThreadMessageW")
+
 var (
 	mu            sync.Mutex
 	ready         bool
 	quitRequested bool
+	loopThread    uint32
+	loopDone      = make(chan struct{})
 )
 
 // Run 显示托盘并阻塞，直到 Quit 被调用。必须在主 goroutine 调用。
 func Run(c Controller, lang string) {
+	defer close(loopDone)
+	mu.Lock()
+	loopThread = windows.GetCurrentThreadId()
+	q := quitRequested
+	mu.Unlock()
+	if q {
+		return
+	}
+	go func() {
+		select {
+		case <-loopDone:
+		case <-time.After(10 * time.Second):
+			mu.Lock()
+			r := ready
+			mu.Unlock()
+			if !r {
+				log.Printf("[launcher] 无法在通知区域显示托盘图标（被系统拒绝），可在浏览器中管理服务")
+			}
+		}
+	}()
 	systray.Run(func() { onReady(c, textsFor(lang)) }, nil)
 }
 
-// Quit 关闭托盘，使 Run 返回。在托盘就绪前调用也有效。
+// Quit 关闭托盘，使 Run 返回。在托盘就绪前、或托盘图标创建失败时调用也有效。
 func Quit() {
 	mu.Lock()
 	quitRequested = true
@@ -47,7 +75,25 @@ func Quit() {
 	mu.Unlock()
 	if r {
 		systray.Quit()
+		return
 	}
+	// 托盘未就绪时 systray.Quit 不起作用（图标创建失败则永远不会就绪）：
+	// 直接结束主线程的消息循环；循环可能还没开始，重试到 Run 返回为止
+	go func() {
+		for {
+			mu.Lock()
+			tid := loopThread
+			mu.Unlock()
+			if tid != 0 {
+				procPostThreadMessage.Call(uintptr(tid), wmQuit, 0, 0)
+			}
+			select {
+			case <-loopDone:
+				return
+			case <-time.After(300 * time.Millisecond):
+			}
+		}
+	}()
 }
 
 func onReady(c Controller, t texts) {
