@@ -412,7 +412,14 @@
   }
 
   function goLogin() {
-    location.assign(targetURL.value);
+    const url = new URL(targetURL.value);
+    if (url.origin !== location.origin) {
+      location.assign(url.href);
+      return;
+    }
+    // 只差 # 时 assign 不会重新加载，路由守卫缓存的还是初始化前的状态，会把登录页挡回向导
+    history.replaceState(null, '', url.href);
+    location.reload();
   }
 
   function finish() {
