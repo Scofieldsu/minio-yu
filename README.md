@@ -1,3 +1,35 @@
+# MinIO Yu
+
+MinIO Yu 是带中文网页管理界面的文件存储服务：基于 MinIO，增加了文件管理、回收站、分享、用户权限和服务管理页面。整个服务就是一个程序，浏览器只需要访问一个网址。
+
+## 下载 exe 快速开始（Windows）
+
+1. 从 [Releases](https://github.com/Scofieldsu/minio-yu/releases) 下载 `minio-yu-<版本>-windows-amd64.exe`，放到一个固定的目录（如 `D:\minio-yu`），配置、数据和日志都会保存在这个目录里。
+2. 双击运行（SmartScreen 提示时点「更多信息」→「仍要运行」）。浏览器会打开初始化页面：设置管理员账号和密码、数据目录、端口（默认网页 9001、S3 9000）、是否允许局域网访问、是否开机自启。
+3. 完成后用管理员账号登录 `http://127.0.0.1:9001`；局域网内其他电脑访问 `http://<本机 IP>:9001`（Windows 防火墙询问时选择允许）。
+
+之后：
+
+- **启动 / 停止 / 重启**：网页「系统 → 服务管理」，或右下角托盘菜单。
+- **开机自启**：在「服务管理」或托盘里打开（弹一次管理员授权），程序会切换为 Windows 系统服务，不登录也会运行。
+- **命令行**：`minio-yu.exe service status|start|stop|restart|enable|disable|uninstall`（管理员终端），`minio-yu.exe passwd` 重置管理员密码，`minio-yu.exe --help` 查看全部命令。
+
+Linux 下载 `minio-yu-<版本>-linux-amd64.tar.gz`，解压后 `./minio-yu setup --home ~/minio-yu` 初始化、`./minio-yu run --home ~/minio-yu` 运行；安装为 systemd 服务的方法见包内 `README.md`。
+
+## 从源码运行
+
+需要 Go ≥ 1.24、Node.js ≥ 18.12、pnpm ≥ 9、Git（菜单里的「环境自检」「安装或修复依赖」会检查并帮你安装）。
+
+- **Windows**：双击 `scripts\yu.bat` 打开菜单——构建、运行、开发模式、系统服务管理、日志、重置密码、备份配置、更新代码都在里面；「13 创建桌面快捷方式」生成一个控制面板，常用操作一键完成。
+- **Linux**：`scripts/yu.sh`，编号与 Windows 版一致，系统服务对应 systemd。
+- 非交互执行单个动作：`scripts\yu.bat -Run BuildExe`、`scripts/yu.sh -Run Run`（动作列表见[启动器设计概要](docs/launcher-design.md#源码快捷脚本)）。
+
+文档：[启动器设计概要](docs/launcher-design.md)、[构建与发布](docs/release-workflow.md)。
+
+以下为上游 MinIO 的原始说明。
+
+---
+
 > [!NOTE]
 > **THIS REPOSITORY IS NO LONGER MAINTAINED.**
 >

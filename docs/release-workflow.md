@@ -1,146 +1,112 @@
-# MinIO Yu 发布流程
+# MinIO Yu 构建与发布
+
+MinIO Yu 整个服务就是一个程序：启动器、Web 控制台（前端嵌入在程序里）和 MinIO 服务端都在同一个可执行文件中。
+
+## 发布物
+
+| 文件 | 内容 |
+| --- | --- |
+| `minio-yu-<版本>-windows-amd64.exe` | Windows 单文件程序，带图标和版本信息，下载后双击即可运行 |
+| `minio-yu-<版本>-linux-amd64.tar.gz` | 目录 `minio-yu-<版本>-linux-amd64/`，内含 `minio-yu`（0755）和 `README.md`（快速开始与 systemd 用法） |
+| `SHA256SUMS.txt` | 上面两个文件的 SHA256，`sha256sum -c SHA256SUMS.txt` 校验 |
 
 ## 构建要求
 
-### 本地编译
+| 工具 | 版本 | 用途 |
+| --- | --- | --- |
+| Go | ≥ 1.24（`go.mod` 指定 toolchain） | 编译程序，不需要 CGO，Windows 上可交叉编译 Linux 版 |
+| Node.js | ≥ 18.12 | 构建前端 |
+| pnpm | ≥ 9.0.2（`web-console/package.json` 固定 9.0.4） | 前端依赖 |
+| Git | 任意较新版本 | 计算版本号、前端源码哈希 |
 
-**Windows 用户**（推荐）：
-- Go 1.24+
-- launcher 在 Windows 上**无需 CGO**，直接 `go build` 即可
-
-**macOS 用户**：
-- Go 1.24+ + Xcode（launcher 的 systray 需要 Cocoa.framework，依赖 CGO）
-
-**Linux 用户**：
-- Go 1.24+ + `libayatana-appindicator3-dev`（launcher 的 systray 依赖 GTK）
-  ```bash
-  # Ubuntu/Debian
-  sudo apt install libayatana-appindicator3-dev
-  ```
-
-### 交叉编译
-
-**MinIO 服务端**: 纯 Go，`CGO_ENABLED=0` 交叉编译到任意平台
-
-**Launcher**:
-- Windows: `CGO_ENABLED=0` 交叉编译（systray 是纯 Go 实现）
-- macOS: 仅支持原生编译（需要 Cocoa）
-- Linux: 仅支持原生编译（需要 GTK）
+Windows 用 Windows PowerShell 5.1 自带的环境即可；Linux 需要 bash、GNU tar、coreutils。
+源码快捷菜单里的「1 环境自检」「2 安装或修复依赖」可以检查并安装这些工具。
 
 ## 本地构建
 
-```bash
-# 1. Windows 本机编译（最简单）
-cd C:\path\to\minio-yu
-bash scripts/build-release.sh v1.0.0
+两个脚本流程、参数和产物一致：Windows 用 `scripts/build-release.ps1`，Linux（或 Git Bash）用 `scripts/build-release.sh`。
 
-# 输出:
-# dist/v1.0.0/minio-yu-v1.0.0-windows-amd64.zip
-#   ├── minio.exe           (MinIO 服务端)
-#   ├── minio-yu.exe        (Launcher)
-#   └── README.txt
-
-# 2. macOS 本机编译
-cd /path/to/minio-yu
-bash scripts/build-release.sh v1.0.0
-
-# 输出:
-# dist/v1.0.0/minio-yu-v1.0.0-darwin-{amd64,arm64}.tar.gz
-
-# 3. 仅编译 launcher（快速测试）
-cd launcher
-go build -ldflags "-s -w -X main.version=dev" -o minio-yu.exe .
+```powershell
+.\scripts\build-release.ps1 -Quick              # 本机调试版 → dist\local\minio-yu.exe
+.\scripts\build-release.ps1 -Version v1.0.0     # 发布 → dist\v1.0.0\
 ```
 
-## CI/CD 流程
+```bash
+scripts/build-release.sh --quick                # 本机调试版 → dist/local/minio-yu
+scripts/build-release.sh --version v1.0.0       # 发布 → dist/v1.0.0/
+```
 
-GitHub Actions 自动构建 (`.github/workflows/release.yml`):
-- 推送 `v*` tag 时触发
-- 三个 runner 分别编译 Windows/macOS/Linux launcher（原生编译）
-- MinIO 服务端在各 runner 上交叉编译全平台
-- 最终汇总到一个 Draft Release，手动审查后 Publish
+| PowerShell | bash | 作用 |
+| --- | --- | --- |
+| `-Version <版本>` | `--version <版本>`（或直接写版本号） | 版本号写进程序（`minio-yu version`、exe 版本信息）。不写时为 `dev-<提交号>`，有未提交改动再加 `-dirty` |
+| `-Quick` | `--quick` | 只编本机平台到 `dist/local/` |
+| `-Force` | `--force` | 强制重新构建前端 |
+| `-WebOnly` | `--web-only` | 只构建前端 |
+| `-SkipWeb` | `--skip-web` | 使用已有的 `pkg/yuconsoleassets/dist`（CI 下载的前端产物） |
+| `-Targets windows,linux` | `--targets windows,linux` | 发布模式下要编的平台，默认两个都编 |
 
-## 版本号规范
+构建步骤：
 
-遵循 Semantic Versioning:
-- `v1.0.0`: 正式版
-- `v1.0.0-beta.1`: Beta 版
-- `v1.0.0-rc.1`: Release Candidate
-- `dev-abc1234`: 开发版（脚本自动生成自 git commit）
+1. **前端**：对 `web-console/` 的源码文件（`git ls-files`，排除 `node_modules`、`dist` 等）计算 SHA256，与 `pkg/yuconsoleassets/.build-hash` 相同且 `pkg/yuconsoleassets/dist/index.html` 存在时跳过；否则执行 `pnpm build:embed`，产物复制到 `pkg/yuconsoleassets/dist` 并嵌入程序。两个脚本的哈希算法相同，可以交替使用。
+2. **Windows 资源**：`go run ./scripts/winres` 生成图标、版本信息和清单（`rsrc_windows_amd64.syso`，构建完删除）。
+3. **编译**：`go build -trimpath -ldflags "-s -w -X github.com/minio/minio/internal/yulauncher.Version=<版本>"`。
+4. **打包**：Linux 版打成 tar.gz（权限和属主写进归档，Windows 上打包也正确）；生成 `SHA256SUMS.txt`。
+
+目标 exe 正在运行时无法覆盖，脚本会把旧文件改名为 `.old` 并提示，退出旧程序、重新运行即可使用新版本。
+
+源码快捷菜单里对应的是「3 构建前端」「4 构建 exe」「5 打包发布」，也可以 `scripts\yu.bat -Run BuildExe` / `scripts/yu.sh -Run Release -Version v1.0.0` 非交互执行。
+
+## CI
+
+`.github/workflows/release.yml`，推送 `v*` 标签或在 Actions 页手动运行（填版本号）时触发：
+
+| 任务 | 运行环境 | 内容 |
+| --- | --- | --- |
+| 前端 | ubuntu | 校验版本号；`pnpm build:embed`；上传前端产物 |
+| Windows exe | windows | 下载前端产物；`build-release.ps1 -SkipWeb -Targets windows`；检查 `version` 输出与 exe 版本信息；`go test ./internal/yulauncher/... ./scripts/winres/...`；Pester 脚本测试 |
+| Linux tar.gz | ubuntu | 下载前端产物；`bash -n` 与 `scripts/tests/yu.test.sh`；`build-release.sh --skip-web --targets linux`；解包后检查 `version`，用 `yu.sh` 跑 `CheckEnv`、`Run`、`Stop`；`go test ./internal/yulauncher/...` |
+| 草稿 Release | ubuntu | 合并两个平台的产物，重新生成 `SHA256SUMS.txt`，创建草稿 Release（版本号带 `-` 时标为预发布） |
+
+Release 是草稿，在 GitHub 上检查后手动发布。
+
+## 版本号
+
+- `v1.0.0` 正式版，`v1.0.0-rc.1` / `v1.0.0-beta.1` 预发布。
+- `dev-<提交号>[-dirty]` 是本地构建的默认版本号。
+- 只能包含字母、数字和 `. _ + -`，以字母或数字开头。exe 版本信息里的数字版本取前 4 段数字，预发布版本带「预发布」标记。
 
 ## 发布清单
 
-- [ ] 更新 `CHANGELOG.md`
-- [ ] 确认所有测试通过
-- [ ] 本地执行 `build-release.sh` 验证构建
-- [ ] 打 tag: `git tag v1.0.0 && git push origin v1.0.0`
-- [ ] 触发 CI 构建
-- [ ] 验证发布包
-- [ ] 编写 Release Notes
-- [ ] 发布 GitHub Release
+1. 本地 `scripts\yu.bat -Run CheckEnv`、Go 测试与脚本测试通过（`Invoke-Pester scripts\tests`、`bash scripts/tests/yu.test.sh`）。
+2. 本地 `build-release -Version v1.0.0-rc.1` 构建一次，按下面的「验收」检查。
+3. 打标签并推送：`git tag v1.0.0 && git push origin v1.0.0`。
+4. 等 CI 完成，下载草稿 Release 的产物再验收一次。
+5. 编辑 Release 说明，发布。
 
-## 手动发布步骤
+## 验收
+
+Windows：
+
+1. exe 属性 → 详细信息：产品名称 MinIO Yu，产品版本为发布版本号；资源管理器里显示程序图标。
+2. 放到一个空目录双击：浏览器打开初始化向导，填写后能登录，托盘图标出现。
+3. 「服务管理」页打开开机自启（会弹一次 UAC），切换到系统服务后网页自动重连；关闭开机自启、命令行 `minio-yu.exe service uninstall` 卸载。
+
+Linux：
 
 ```bash
-# 1. 更新版本号
-export VERSION=v1.0.0
-
-# 2. 构建所有平台
-bash scripts/build-release.sh $VERSION
-
-# 3. 创建 GitHub Release
-gh release create $VERSION \
-  --title "MinIO Yu $VERSION" \
-  --notes-file docs/release-notes/$VERSION.md \
-  dist/$VERSION/*.zip \
-  dist/$VERSION/*.tar.gz
-
-# 4. 验证下载链接
-gh release view $VERSION
+sha256sum -c SHA256SUMS.txt
+tar -tvzf minio-yu-v1.0.0-linux-amd64.tar.gz   # minio-yu 为 -rwxr-xr-x，属主 root/root
+tar -xzf minio-yu-v1.0.0-linux-amd64.tar.gz && cd minio-yu-v1.0.0-linux-amd64
+./minio-yu version
+./minio-yu setup --home /tmp/yu && ./minio-yu run --home /tmp/yu
 ```
 
 ## 疑难解答
 
-### CGO 依赖问题
-```
-# launcher/tray/tray.go 依赖 systray，各平台依赖:
-# - Windows: user32.dll (系统库，CGO_ENABLED=0 即可)
-# - macOS: Cocoa.framework (需要 Xcode，仅原生编译)
-# - Linux: libappindicator3/libayatana-appindicator3 (GTK)
-```
-
-### macOS 交叉编译失败
-```
-# 错误: ld: framework not found Cocoa
-# 解决: 只能在 macOS 上原生编译，或跳过 launcher
-```
-
-## 测试发布包
-
-```bash
-# Windows
-unzip minio-yu-v1.0.0-windows-amd64.zip
-cd minio-yu-v1.0.0-windows-amd64
-./minio-yu.exe --help
-./minio-yu.exe run  # Ctrl+C 停止
-
-# macOS
-tar xzf minio-yu-v1.0.0-darwin-amd64.tar.gz
-cd minio-yu-v1.0.0-darwin-amd64
-./minio-yu --help
-./minio-yu run
-
-# 验证检查项:
-# - 二进制可执行
-# - 生成 config.env
-# - 启动 minio 子进程
-# - 管理器 UI 可访问 (http://localhost:9002)
-# - 日志正常滚动
-```
-
-## 更新文档
-
-发布后更新:
-- README.md 中的下载链接
-- docs/installation.md 中的版本号
-- docs/CHANGELOG.md 新增版本记录
+| 现象 | 处理 |
+| --- | --- |
+| 改了前端但程序里还是旧页面 | 加 `-Force` / `--force`，或删除 `pkg/yuconsoleassets/.build-hash` |
+| 提示「…正在运行，旧文件已改名为 …old」 | 正常现象：退出正在运行的 MinIO Yu 后重新运行 |
+| PowerShell 提示禁止运行脚本 | 用 `scripts\yu.bat`（内部以 `-ExecutionPolicy Bypass` 调用） |
+| `-SkipWeb` 报缺少前端产物 | 先不带 `-SkipWeb` 构建一次，或执行「3 构建前端」 |
+| 下载的 exe 被 SmartScreen 拦截 | exe 未签名：点「更多信息」→「仍要运行」 |
