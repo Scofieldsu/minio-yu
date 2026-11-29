@@ -277,7 +277,8 @@ internal/yulauncher/
 
 ### 5.3 运行方式与开机自启
 
-- **进程管理**沿用现有实现：崩溃退避重启（1s 起，最长 30s，1 分钟内稳定运行则重置）、Windows Job 对象保证启动器退出时子进程一起退出、日志滚动（`logs/minio.log`、`logs/launcher.log`）。
+- **进程管理**沿用现有实现：崩溃退避重启（1s 起，最长 30s，1 分钟内稳定运行则重置）、日志滚动（`logs/minio.log`、`logs/launcher.log`）。
+- **新增 Windows Job 对象**（`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`）：现有实现没有这一步，启动器被强制结束时 minio 子进程会残留并占住端口，下次启动报端口被占用。
 - **单实例**：启动前请求 `/api/launcher/ping`，已有实例则打开浏览器后退出。
 - **停止只停 minio**：启动器与 Web 入口保持运行。退出启动器通过托盘「退出」或停止系统服务。
 - **Windows 开机自启**对应服务启动类型：
