@@ -1,46 +1,48 @@
-import { LoginParams, LoginResultModel, GetUserInfoModel } from './model/userModel';
+import { LoginParams, LoginResultModel, GetUserInfoModel, RoleInfo } from './model/userModel';
 import { ErrorMessageMode } from '#/axios';
-import { mockReject, mockResolve } from '@/mock';
+import { RoleEnum } from '@/enums/roleEnum';
+import { useI18n } from '@/hooks/web/useI18n';
+import { consoleLogin, consoleLogout } from '../console';
+import { getWhoami } from '../yu';
+import { errMsg, httpStatus } from '../http';
 
-// 本地 mock 账号；接真实后端时把下面几个函数换成 defHttp 请求
-const DEMO_USERS: Record<string, { password: string; realName: string }> = {
-  admin: { password: '123456', realName: 'admin' },
-};
-const USER_KEY = 'starter_current_user';
+// 会话由服务端 HttpOnly cookie 维持，前端 token 只是"已登录"标记
+const SESSION_MARK = 'cookie';
 
 export async function loginApi(
   params: LoginParams,
   _mode: ErrorMessageMode = 'modal',
 ): Promise<LoginResultModel> {
-  const user = DEMO_USERS[params.username];
-  if (!user || user.password !== params.password) {
-    return mockReject('用户名或密码错误');
+  try {
+    await consoleLogin({ accessKey: params.username, secretKey: params.password });
+  } catch (err) {
+    const status = httpStatus(err);
+    const { t } = useI18n();
+    throw new Error(status === 401 || status === 403 ? t('yu.login.invalid') : errMsg(err));
   }
-  localStorage.setItem(USER_KEY, params.username);
-  return mockResolve({
-    userId: params.username,
-    token: `mock-token-${params.username}`,
-    roles: [{ roleName: 'super', value: 'super' }],
-  });
+  return { userId: params.username, token: SESSION_MARK, roles: [] };
 }
 
 export async function getUserInfo(): Promise<GetUserInfoModel> {
-  const name = localStorage.getItem(USER_KEY) || 'admin';
-  return mockResolve({
-    userId: name,
-    username: name,
-    realName: DEMO_USERS[name]?.realName || name,
+  const me = await getWhoami();
+  const roles: RoleInfo[] = [me.isAdmin ? RoleEnum.ADMIN : RoleEnum.USER].map((r) => ({
+    roleName: r,
+    value: r,
+  }));
+  if (me.isRoot) roles.push({ roleName: RoleEnum.ROOT, value: RoleEnum.ROOT });
+  return {
+    userId: me.accessKey,
+    username: me.accessKey,
+    realName: me.accessKey,
     avatar: '',
-    desc: '',
-    roles: [{ roleName: 'super', value: 'super' }],
-  } as GetUserInfoModel);
+    roles,
+  };
 }
 
-/** ROUTE_MAPPING 权限模式下不会被调用，留空实现兜底 */
 export function getPermCode(): Promise<string[]> {
   return Promise.resolve([]);
 }
 
 export async function doLogout() {
-  localStorage.removeItem(USER_KEY);
+  await consoleLogout();
 }

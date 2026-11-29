@@ -8,15 +8,15 @@
     @keypress.enter="handleLogin"
   >
     <div class="login-head">
-      <div class="login-title">账号登录</div>
-      <div class="login-subtitle">Starter 统一风格控制台</div>
+      <div class="login-title">{{ t('yu.login.title') }}</div>
+      <div class="login-subtitle">{{ t('yu.login.subtitle') }}</div>
     </div>
     <FormItem name="account" class="form-item-space">
       <Input
         ref="accountRef"
         size="large"
         v-model:value="formData.account"
-        :placeholder="t('sys.login.userName')"
+        :placeholder="t('yu.login.accessKey')"
         autocomplete="username"
         class="fix-auto-fill login-input"
         @change="loginError = ''"
@@ -29,7 +29,7 @@
         ref="passwordRef"
         size="large"
         v-model:value="formData.password"
-        :placeholder="t('sys.login.password')"
+        :placeholder="t('yu.login.secretKey')"
         autocomplete="current-password"
         class="login-input pass-dots"
         @change="loginError = ''"
@@ -48,7 +48,7 @@
       </div>
       <div v-if="capsLock" class="login-note is-warn">
         <ExclamationCircleFilled />
-        <span>大写锁定已开启</span>
+        <span>{{ t('yu.login.capsLock') }}</span>
       </div>
     </div>
 

@@ -1,15 +1,24 @@
 <template>
   <div v-if="dirty || saving" class="save-bar">
     <span class="save-bar__dot"></span>
-    <span class="save-bar__text">{{ text || (count ? `${count} 处未保存` : '有未保存的修改') }}</span>
+    <span class="save-bar__text">{{
+      text || (count ? t('yu.common.unsavedCount', { n: count }) : t('yu.common.unsaved'))
+    }}</span>
     <slot name="extra"></slot>
     <span class="save-bar__grow"></span>
-    <a-button v-if="discardable" :disabled="saving" @click="emit('discard')">放弃</a-button>
-    <a-button type="primary" :loading="saving" @click="emit('save')">{{ saveText }}</a-button>
+    <a-button v-if="discardable" :disabled="saving" @click="emit('discard')">{{
+      t('yu.common.discard')
+    }}</a-button>
+    <a-button type="primary" :loading="saving" @click="emit('save')">{{
+      saveText || t('yu.common.save')
+    }}</a-button>
   </div>
 </template>
 
 <script lang="ts" setup>
+  import { useI18n } from '@/hooks/web/useI18n';
+
+  const { t } = useI18n();
   withDefaults(
     defineProps<{
       dirty: boolean;
@@ -19,7 +28,7 @@
       saveText?: string;
       discardable?: boolean;
     }>(),
-    { saving: false, count: 0, text: '', saveText: '保存', discardable: true },
+    { saving: false, count: 0, text: '', saveText: '', discardable: true },
   );
   const emit = defineEmits<{ save: []; discard: [] }>();
 </script>

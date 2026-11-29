@@ -1,0 +1,11 @@
+{
+  "dashboard": "概览",
+  "iam": "访问控制",
+  "users": "用户",
+  "groups": "组",
+  "policies": "策略",
+  "accessKeys": "访问密钥",
+  "system": "系统",
+  "config": "MinIO 配置",
+  "tokens": "样式参考"
+}

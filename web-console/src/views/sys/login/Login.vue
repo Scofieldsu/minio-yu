@@ -4,17 +4,19 @@
     <canvas ref="matrixCanvas" class="matrix-canvas" aria-hidden="true"></canvas>
     <!-- 背景细节叠加层：上下渐隐 + 氛围光晕 + 科技网格（位于字符雨之上、内容之下） -->
     <div class="login-bg-overlay"></div>
+    <AppLocalePicker class="login-locale" :reload="false" />
 
     <div class="container relative h-full mx-auto sm:px-10">
       <div class="flex items-center justify-center h-full">
         <div class="hidden h-full xl:flex xl:items-center xl:w-5/12 pl-4">
           <div class="flex flex-col items-center mt-5 w-full">
-            <div class="login-hero-main animate-fade-in">Starter</div>
+            <div class="login-hero-main animate-fade-in">MinIO Yu</div>
             <div class="login-hero-sub animate-fade-in" style="animation-delay: 0.2s">
-              <span class="hero-lead">统一风格</span><span class="hero-accent">控制台</span>
+              <span class="hero-lead">{{ t('yu.login.heroLead') }}</span
+              ><span class="hero-accent">{{ t('yu.login.heroAccent') }}</span>
             </div>
             <div class="login-hero-tagline animate-fade-in" style="animation-delay: 0.3s"
-              >Four Themes, One Design Language</div
+              >S3 Compatible · Self Hosted · One Binary</div
             >
           </div>
         </div>
@@ -33,7 +35,9 @@
 </template>
 <script lang="ts" setup>
   import { useDesign } from '@/hooks/web/useDesign';
+  import { useI18n } from '@/hooks/web/useI18n';
   import { ref, onMounted, onUnmounted } from 'vue';
+  import { AppLocalePicker } from '@/components/Application';
   import LoginForm from './LoginForm.vue';
 
   defineProps({
@@ -43,10 +47,11 @@
   });
 
   const { prefixCls } = useDesign('login');
+  const { t } = useI18n();
 
-  // ---- 字符雨：0/1、结果 ✔ ✘、执行 ▶ ----
+  // ---- 字符雨：十六进制字符，像对象 ETag ----
   const matrixCanvas = ref<HTMLCanvasElement | null>(null);
-  const GLYPHS = '01010110100110✔✔✔✘▶';
+  const GLYPHS = '0123456789abcdef';
   const FONT_SIZE = 14;
   const FRAME_MS = 33; // 约 30fps
   const FALL_PER_FRAME = 0.7; // 每帧下落的行数
@@ -67,8 +72,6 @@
     const token = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
     const bg = token('--bg-page', '#0c0d10');
     const body = token('--accent', '#7c80f7');
-    const pass = token('--hue-green', '#30a46c');
-    const fail = token('--hue-red', '#e5484d');
     const glyphAlpha = root.getAttribute('data-theme') === 'dark' ? 0.9 : 0.32;
 
     let drops: number[] = [];
@@ -88,9 +91,9 @@
       c.fillRect(0, 0, cv.width, cv.height);
       c.globalAlpha = glyphAlpha;
       c.font = `${FONT_SIZE}px monospace`;
+      c.fillStyle = body;
       for (let i = 0; i < drops.length; i++) {
         const ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        c.fillStyle = ch === '✔' ? pass : ch === '✘' ? fail : body;
         c.fillText(ch, i * FONT_SIZE, drops[i] * FONT_SIZE);
         if (drops[i] * FONT_SIZE > cv.height && Math.random() > 0.975) drops[i] = 0;
         drops[i] += FALL_PER_FRAME;
@@ -117,6 +120,18 @@
 </script>
 <style lang="less">
   @prefix-cls: ~'@{namespace}-login';
+
+  .login-locale {
+    position: absolute;
+    z-index: 2;
+    top: 20px;
+    right: 24px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
   @logo-prefix-cls: ~'@{namespace}-app-logo';
 
   .@{prefix-cls} {

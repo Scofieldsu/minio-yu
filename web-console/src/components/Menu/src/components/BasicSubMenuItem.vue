@@ -11,7 +11,7 @@
     </template>
 
     <template v-for="group in childGroups" :key="group.title || group.items[0].path">
-      <Menu.ItemGroup v-if="group.title" :title="group.title">
+      <Menu.ItemGroup v-if="group.title" :title="t(group.title)">
         <template v-for="childrenItem in group.items" :key="childrenItem.path">
           <BasicSubMenuItem v-bind="$props" :item="childrenItem" />
         </template>
@@ -28,6 +28,7 @@
   import type { Menu as MenuType } from '@/router/types';
   import { computed } from 'vue';
   import { Menu } from 'ant-design-vue';
+  import { useI18n } from '@/hooks/web/useI18n';
   import { itemProps } from '../props';
   import BasicMenuItem from './BasicMenuItem.vue';
   import MenuItemContent from './MenuItemContent.vue';
@@ -35,6 +36,7 @@
   defineOptions({ name: 'BasicSubMenuItem', isSubMenu: true });
 
   const props = defineProps(itemProps);
+  const { t } = useI18n();
 
   const getShowMenu = computed(() => !props.item.meta?.hideMenu);
 

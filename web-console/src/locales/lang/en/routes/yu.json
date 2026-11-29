@@ -1,0 +1,11 @@
+{
+  "dashboard": "Overview",
+  "iam": "Access Control",
+  "users": "Users",
+  "groups": "Groups",
+  "policies": "Policies",
+  "accessKeys": "Access Keys",
+  "system": "System",
+  "config": "MinIO Config",
+  "tokens": "Design Tokens"
+}
