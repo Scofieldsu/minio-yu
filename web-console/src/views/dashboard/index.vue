@@ -37,12 +37,9 @@
             <div class="stat-value">
               {{ capacity ? `${formatBytes(capacity.used)} / ${formatBytes(capacity.total)}` : '—' }}
             </div>
-            <div class="stat-sub">
-              <template v-if="capacity">
-                {{ t('yu.dashboard.drives') }}
-                {{ t('yu.dashboard.drivesOnline', { online: capacity.drivesOnline, total: capacity.drives }) }}
-              </template>
-              <template v-if="servers !== null"> · {{ t('yu.dashboard.servers') }} {{ servers }}</template>
+            <div v-if="capacity" class="stat-sub">
+              {{ t('yu.dashboard.drives') }}
+              {{ t('yu.dashboard.drivesOnline', { online: capacity.drivesOnline, total: capacity.drives }) }}
             </div>
           </div>
         </div>
@@ -97,7 +94,6 @@
   import { useUserStore } from '@/store/modules/user';
   import { RoleEnum } from '@/enums/roleEnum';
   import { getCapacity, getWhoami } from '@/api/yu';
-  import { getAdminInfo } from '@/api/console';
   import { errMsg } from '@/api/http';
   import type { CapacityInfo, Whoami } from '@/api/types';
   import { formatBytes } from '@/utils/yuFormat';
@@ -111,7 +107,6 @@
   const isAdmin = computed(() => userStore.getRoleList?.includes(RoleEnum.ADMIN));
   const me = ref<Whoami | null>(null);
   const capacity = ref<CapacityInfo | null>(null);
-  const servers = ref<number | null>(null);
   const loading = ref(false);
 
   const columns = computed(() => [
@@ -144,11 +139,7 @@
     loading.value = true;
     try {
       me.value = await getWhoami();
-      if (isAdmin.value) {
-        const [cap, info] = await Promise.allSettled([getCapacity(), getAdminInfo()]);
-        if (cap.status === 'fulfilled') capacity.value = cap.value;
-        if (info.status === 'fulfilled') servers.value = info.value.servers?.length ?? null;
-      }
+      if (isAdmin.value) capacity.value = await getCapacity();
     } catch (err) {
       createMessage.error(t('yu.common.loadFailed', { msg: errMsg(err) }));
     } finally {

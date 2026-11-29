@@ -17,12 +17,12 @@
         </span>
       </span>
       <span class="card-name">
-        {{ item.name }}
+        {{ themeName(item) }}
         <CheckCircleFilled v-if="item.key === getAppTheme" class="card-check" />
       </span>
-      <span class="card-en">{{ item.en }}</span>
+      <span v-if="!isEn" class="card-en">{{ item.en }}</span>
     </button>
-    <div :class="`${prefixCls}-cards-desc`">{{ current.desc }}</div>
+    <div :class="`${prefixCls}-cards-desc`">{{ themeDesc(current) }}</div>
   </div>
 
   <Dropdown
@@ -31,14 +31,14 @@
     :trigger="['click']"
     placement="bottomRight"
   >
-    <span v-bind="$attrs" :class="prefixCls" :title="`界面主题：${current.name}`">
+    <span v-bind="$attrs" :class="prefixCls" :title="`${t('yu.theme.title')}: ${themeName(current)}`">
       <span :class="`${prefixCls}-swatch`" :style="swatchStyle(current)"></span>
-      <span :class="`${prefixCls}-label`">{{ current.name }}</span>
+      <span :class="`${prefixCls}-label`">{{ themeName(current) }}</span>
       <DownOutlined :class="`${prefixCls}-caret`" />
     </span>
     <template #overlay>
       <div :class="`${prefixCls}-panel`">
-        <div class="panel-title">界面主题</div>
+        <div class="panel-title">{{ t('yu.theme.title') }}</div>
         <div
           v-for="item in APP_THEME_LIST"
           :key="item.key"
@@ -56,9 +56,9 @@
           </span>
           <span class="option-meta">
             <span class="option-name">
-              {{ item.name }}<em>{{ item.en }}</em>
+              {{ themeName(item) }}<em v-if="!isEn">{{ item.en }}</em>
             </span>
-            <span class="option-desc">{{ item.desc }}</span>
+            <span class="option-desc">{{ themeDesc(item) }}</span>
           </span>
           <CheckOutlined v-if="item.key === getAppTheme" class="option-check" />
         </div>
@@ -74,6 +74,8 @@
   import { AppThemeEnum } from '@/enums/appEnum';
   import { useRootSetting } from '@/hooks/setting/useRootSetting';
   import { useDesign } from '@/hooks/web/useDesign';
+  import { useI18n } from '@/hooks/web/useI18n';
+  import { useLocale } from '@/locales/useLocale';
   import { applyAppTheme } from '@/logics/theme/appTheme';
   import { APP_THEME_LIST, type AppThemeMeta, getAppThemeMeta } from '@/settings/themeSetting';
 
@@ -83,6 +85,12 @@
 
   const { prefixCls } = useDesign('app-theme-picker');
   const { getAppTheme, setAppTheme, getShowDarkModeToggle } = useRootSetting();
+
+  const { t } = useI18n();
+  const { getLocale } = useLocale();
+  const isEn = computed(() => getLocale.value === 'en');
+  const themeName = (item: AppThemeMeta) => (isEn.value ? item.en : item.name);
+  const themeDesc = (item: AppThemeMeta) => (isEn.value ? item.descEn : item.desc);
 
   const open = ref(false);
   const current = computed(() => getAppThemeMeta(getAppTheme.value));

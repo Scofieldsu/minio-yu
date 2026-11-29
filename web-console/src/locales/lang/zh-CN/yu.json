@@ -28,6 +28,9 @@
     "loadFailed": "加载失败：{msg}",
     "search": "搜索"
   },
+  "theme": {
+    "title": "界面主题"
+  },
   "login": {
     "title": "登录控制台",
     "subtitle": "使用 MinIO 账号或访问密钥登录",
@@ -49,7 +52,6 @@
     "available": "可用",
     "drives": "磁盘",
     "drivesOnline": "{online} / {total} 在线",
-    "servers": "服务器",
     "bucketList": "存储桶列表",
     "bucketName": "名称",
     "size": "大小",

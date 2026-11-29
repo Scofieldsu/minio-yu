@@ -37,7 +37,9 @@
 
       <ErrorAction v-if="getUseErrorHandle" :class="`${prefixCls}-action__item error-action`" />
 
-      <AppLocalePicker :class="`${prefixCls}-action__item`" :showText="false" :reload="false" />
+      <span :class="`${prefixCls}-action__item header-locale`">
+        <AppLocalePicker :showText="false" :reload="false" />
+      </span>
 
       <AppThemePicker :class="`${prefixCls}-action__item`" />
 

@@ -28,6 +28,9 @@
     "loadFailed": "Failed to load: {msg}",
     "search": "Search"
   },
+  "theme": {
+    "title": "Theme"
+  },
   "login": {
     "title": "Sign in",
     "subtitle": "Use a MinIO account or an access key",
@@ -49,7 +52,6 @@
     "available": "Available",
     "drives": "Drives",
     "drivesOnline": "{online} / {total} online",
-    "servers": "Servers",
     "bucketList": "Buckets",
     "bucketName": "Name",
     "size": "Size",

@@ -4,13 +4,6 @@ export interface LoginRequest {
   secretKey: string;
 }
 
-export interface AdminInfo {
-  servers?: Array<{ endpoint: string; state: string }>;
-  buckets?: number;
-  objects?: number;
-  usage?: number;
-}
-
 // Yu 扩展接口
 export interface WhoamiBucket {
   name: string;

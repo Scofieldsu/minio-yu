@@ -5,6 +5,7 @@ export interface AppThemeMeta {
   name: string;
   en: string;
   desc: string;
+  descEn: string;
   mode: ThemeEnum;
   headerBg: string;
   siderBg: string;
@@ -25,6 +26,7 @@ export const APP_THEME_LIST: AppThemeMeta[] = [
     name: '晴空',
     en: 'Sky',
     desc: '白底靛蓝，分区多彩，信息一眼可辨',
+    descEn: 'White and indigo, colorful sections, easy to scan',
     mode: ThemeEnum.LIGHT,
     headerBg: '#ffffff',
     siderBg: '#f1f5f9',
@@ -41,6 +43,7 @@ export const APP_THEME_LIST: AppThemeMeta[] = [
     name: '曜石',
     en: 'Obsidian',
     desc: '深灰分层、低眩光，长时间盯屏不累眼',
+    descEn: 'Layered dark grays with low glare for long sessions',
     mode: ThemeEnum.DARK,
     headerBg: '#121316',
     siderBg: '#121316',
@@ -57,6 +60,7 @@ export const APP_THEME_LIST: AppThemeMeta[] = [
     name: '水墨',
     en: 'Ink',
     desc: '宣纸为底，墨分五色，只留朱砂点睛',
+    descEn: 'Rice paper and ink tones with a touch of cinnabar',
     mode: ThemeEnum.LIGHT,
     headerBg: '#f6f2e9',
     siderBg: '#efe9dc',
@@ -73,6 +77,7 @@ export const APP_THEME_LIST: AppThemeMeta[] = [
     name: '绯红',
     en: 'Crimson',
     desc: '白底灰阶，绯红点睛，干净利落的控制台',
+    descEn: 'White and grays with crimson accents, clean and crisp',
     mode: ThemeEnum.LIGHT,
     headerBg: '#ffffff',
     siderBg: '#f6f7fb',
