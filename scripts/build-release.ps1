@@ -341,6 +341,8 @@ function Invoke-Main {
 }
 
 if ($MyInvocation.InvocationName -ne '.') {
+    # 输出被 yu.ps1 或 CI 读取时按 UTF-8 解码
+    try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
     $ErrorActionPreference = 'Stop'
     $watch = [Diagnostics.Stopwatch]::StartNew()
     try {
