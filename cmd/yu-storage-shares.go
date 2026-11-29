@@ -309,21 +309,61 @@ func (l *yuShareLimiter) Reset(key string) {
 
 // ==================== 链接 ====================
 
-// yuPrimaryLANIP 本机默认路由用的地址（UDP "连接"不发包），失败时取第一个非回环 IPv4
+// yuPrimaryLANIP 本机在局域网里的 IPv4，供分享链接使用
 func yuPrimaryLANIP() string {
+	var route net.IP
+	// UDP "连接"不发包，只用来问系统默认路由走哪个地址
 	if conn, err := net.Dial("udp", "8.8.8.8:80"); err == nil {
-		defer conn.Close()
-		if addr, ok := conn.LocalAddr().(*net.UDPAddr); ok && !addr.IP.IsLoopback() {
-			return addr.IP.String()
+		if addr, ok := conn.LocalAddr().(*net.UDPAddr); ok {
+			route = addr.IP
 		}
+		conn.Close()
 	}
+	var candidates []net.IP
 	addrs, _ := net.InterfaceAddrs()
 	for _, a := range addrs {
-		if ipn, ok := a.(*net.IPNet); ok && ipn.IP.To4() != nil && !ipn.IP.IsLoopback() && !ipn.IP.IsLinkLocalUnicast() {
-			return ipn.IP.String()
+		if ipn, ok := a.(*net.IPNet); ok {
+			candidates = append(candidates, ipn.IP)
 		}
 	}
-	return ""
+	return yuPickLANIP(route, candidates)
+}
+
+// yuLANRank 越小越像真实局域网地址；0 表示不可用。
+// 代理软件的 TUN 模式会占用默认路由并使用 198.18.0.0/15，Hyper-V / WSL 虚拟网卡多在 172.16.0.0/12
+func yuLANRank(ip net.IP) int {
+	ip4 := ip.To4()
+	if ip4 == nil || ip4.IsLoopback() || ip4.IsLinkLocalUnicast() || ip4.IsUnspecified() {
+		return 0
+	}
+	switch {
+	case ip4[0] == 192 && ip4[1] == 168:
+		return 1
+	case ip4[0] == 10:
+		return 2
+	case ip4[0] == 172 && ip4[1]&0xf0 == 16:
+		return 3
+	case ip4[0] == 198 && ip4[1]&0xfe == 18:
+		return 0
+	}
+	return 4
+}
+
+// yuPickLANIP 默认路由地址是私网地址就用它，否则从网卡地址里挑最像局域网的
+func yuPickLANIP(route net.IP, candidates []net.IP) string {
+	if r := yuLANRank(route); r >= 1 && r <= 3 {
+		return route.To4().String()
+	}
+	best, bestRank := "", 0
+	for _, ip := range candidates {
+		if r := yuLANRank(ip); r > 0 && (bestRank == 0 || r < bestRank) {
+			best, bestRank = ip.To4().String(), r
+		}
+	}
+	if best == "" && yuLANRank(route) > 0 {
+		return route.To4().String()
+	}
+	return best
 }
 
 func yuShareURL(r *http.Request, code string) string {

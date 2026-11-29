@@ -20,6 +20,7 @@ package cmd
 import (
 	"context"
 	"crypto/tls"
+	"net"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -177,6 +178,34 @@ func TestYuShareTokenAndLimiter(t *testing.T) {
 	now = now.Add(11 * time.Minute)
 	if !l.Allow("abc|1.2.3.4") {
 		t.Fatal("block lifts after 10 minutes")
+	}
+}
+
+func TestYuPickLANIP(t *testing.T) {
+	ips := func(ss ...string) []net.IP {
+		var out []net.IP
+		for _, s := range ss {
+			out = append(out, net.ParseIP(s))
+		}
+		return out
+	}
+	cases := []struct {
+		name  string
+		route string
+		cands []net.IP
+		want  string
+	}{
+		{"private default route wins", "10.1.2.3", ips("192.168.1.5"), "10.1.2.3"},
+		{"proxy TUN route skipped", "198.18.0.1", ips("198.18.0.1", "172.20.0.1", "192.168.1.5", "127.0.0.1"), "192.168.1.5"},
+		{"10/8 before 172.16/12", "198.19.0.1", ips("172.31.0.9", "10.0.0.8", "fe80::1"), "10.0.0.8"},
+		{"public route kept when nothing private", "203.0.113.7", ips("127.0.0.1", "169.254.1.1"), "203.0.113.7"},
+		{"public interface address", "", ips("203.0.113.9"), "203.0.113.9"},
+		{"nothing usable", "", ips("127.0.0.1", "198.18.0.1"), ""},
+	}
+	for _, c := range cases {
+		if got := yuPickLANIP(net.ParseIP(c.route), c.cands); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
 	}
 }
 
