@@ -1,5 +1,6 @@
 # MinIO Yu Release
-# 在 git tag 推送时触发，交叉编译并发布 GitHub Release
+# 推送 v* 标签或手动触发（填版本号）：构建前端 → Windows exe 与 Linux tar.gz → 草稿 Release（附 SHA256SUMS.txt）。
+# 构建脚本与本地相同：scripts/build-release.ps1、scripts/build-release.sh（见 docs/release-workflow.md）。
 
 name: Release
 
@@ -9,120 +10,200 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to build (e.g. v1.0.0-test)'
+        description: '版本号（如 v1.0.0 或 v1.0.0-rc.1）'
         required: true
 
 permissions:
-  contents: write  # 创建 Release
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            name: windows-amd64
-          - os: macos-latest
-            name: darwin
-          - os: ubuntu-latest
-            name: linux-amd64
+  web:
+    name: 前端
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
 
+      - name: 版本号
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          v=${INPUT_VERSION:-$GITHUB_REF_NAME}
+          if ! [[ $v =~ ^[0-9A-Za-z][0-9A-Za-z._+-]*$ ]]; then
+            echo "::error::版本号只能包含字母、数字和 . _ + -：$v"
+            exit 1
+          fi
+          echo "version=$v" >>"$GITHUB_OUTPUT"
+          echo "版本号：$v"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web-console/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: web-console/pnpm-lock.yaml
+
+      - name: 构建前端
+        working-directory: web-console
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:embed
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: pkg/yuconsoleassets/dist
+          if-no-files-found: error
+
+  windows:
+    name: Windows exe
+    needs: web
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.web.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version-file: go.mod
 
-      - name: Set VERSION
-        id: version
-        shell: bash
-        run: |
-          if [[ -n "${{ github.event.inputs.version }}" ]]; then
-            echo "VERSION=${{ github.event.inputs.version }}" >> $GITHUB_ENV
-          else
-            echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
-          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: pkg/yuconsoleassets/dist
 
-      - name: Build MinIO (all platforms)
-        shell: bash
-        run: |
-          mkdir -p dist
-          case "$RUNNER_OS" in
-            Windows) PLATS="windows/amd64" ;;
-            macOS)   PLATS="darwin/amd64 darwin/arm64" ;;
-            *)       PLATS="linux/amd64" ;;
-          esac
-          for plat in $PLATS; do
-            GOOS="${plat%/*}" GOARCH="${plat#*/}" EXT=""
-            [[ "$GOOS" == "windows" ]] && EXT=".exe"
-            OUT="dist/minio-$GOOS-$GOARCH$EXT"
-            echo "Building $OUT"
-            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" \
-              go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$OUT" .
-          done
+      - name: 构建
+        shell: powershell
+        run: .\scripts\build-release.ps1 -Version $env:VERSION -SkipWeb -Targets windows
 
-      - name: Build Launcher
-        shell: bash
-        working-directory: launcher
+      - name: 冒烟测试
+        shell: powershell
         run: |
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
-              go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
-              -o ../dist/minio-yu-windows-amd64.exe .
-          elif [[ "$RUNNER_OS" == "macOS" ]]; then
-            for arch in amd64 arm64; do
-              CGO_ENABLED=1 GOOS=darwin GOARCH=$arch \
-                go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
-                -o ../dist/minio-yu-darwin-$arch .
-            done
-          else
-            sudo apt-get update && sudo apt-get install -y libayatana-appindicator3-dev
-            CGO_ENABLED=1 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" \
-              -o ../dist/minio-yu-linux-amd64 .
-          fi
+          $exe = "dist\$env:VERSION\minio-yu-$env:VERSION-windows-amd64.exe"
+          $out = (& $exe version | Out-String).Trim()
+          $out
+          if ($out -ne "minio-yu $env:VERSION (windows/amd64)") { throw "version 输出不符：$out" }
+          $info = (Get-Item $exe).VersionInfo
+          "ProductName=$($info.ProductName) ProductVersion=$($info.ProductVersion) FileVersion=$($info.FileVersion)"
+          if ($info.ProductVersion -ne $env:VERSION) { throw '缺少版本信息资源' }
 
-      - name: Package
-        shell: bash
+      - name: Go 测试
+        run: go test ./internal/yulauncher/... ./scripts/winres/...
+
+      - name: 脚本测试（Pester）
+        shell: powershell
         run: |
-          cd dist
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            mkdir pkg && cp minio-windows-amd64.exe pkg/minio.exe && cp minio-yu-windows-amd64.exe pkg/minio-yu.exe
-            7z a -tzip minio-yu-$VERSION-windows-amd64.zip ./pkg/*
-          elif [[ "$RUNNER_OS" == "macOS" ]]; then
-            for arch in amd64 arm64; do
-              mkdir pkg && cp minio-darwin-$arch pkg/minio && cp minio-yu-darwin-$arch pkg/minio-yu && chmod +x pkg/*
-              tar czf minio-yu-$VERSION-darwin-$arch.tar.gz -C pkg .
-              rm -rf pkg
-            done
-          else
-            mkdir pkg && cp minio-linux-amd64 pkg/minio && cp minio-yu-linux-amd64 pkg/minio-yu && chmod +x pkg/*
-            tar czf minio-yu-$VERSION-linux-amd64.tar.gz -C pkg .
-          fi
+          # 测试用 Pester 3/4 的写法（Should Be），固定装 4.x
+          Install-Module Pester -RequiredVersion 4.10.1 -Force -SkipPublisherCheck -Scope CurrentUser
+          Import-Module Pester -RequiredVersion 4.10.1
+          Invoke-Pester -Script scripts\tests\build-release.Tests.ps1, scripts\tests\yu.Tests.ps1 -EnableExit
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dist-${{ matrix.name }}
-          path: |
-            dist/*.zip
-            dist/*.tar.gz
+          name: release-windows
+          path: dist/${{ env.VERSION }}/*.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux tar.gz
+    needs: web
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.web.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # yu.sh CheckEnv 会检查 Node 和 pnpm
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web-console/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: pkg/yuconsoleassets/dist
+
+      - name: 脚本检查
+        run: |
+          for f in scripts/*.sh scripts/tests/*.sh; do bash -n "$f"; done
+          bash scripts/tests/yu.test.sh
+
+      - name: 构建
+        run: bash scripts/build-release.sh --version "$VERSION" --skip-web --targets linux
+
+      - name: 冒烟测试
+        run: |
+          base="minio-yu-$VERSION-linux-amd64"
+          tar -tvzf "dist/$VERSION/$base.tar.gz"
+          mkdir -p "$RUNNER_TEMP/pkg"
+          tar -xzf "dist/$VERSION/$base.tar.gz" -C "$RUNNER_TEMP/pkg"
+          exe="$RUNNER_TEMP/pkg/$base/minio-yu"
+          out=$("$exe" version)
+          echo "$out"
+          [ "$out" = "minio-yu $VERSION (linux/amd64)" ]
+          home="$RUNNER_TEMP/yu-home"
+          scripts/yu.sh -Run CheckEnv --exe "$exe" --home "$home"
+          # 未初始化的目录：后台启动网页初始化向导，再用 SIGTERM 停止
+          scripts/yu.sh -Run Run --exe "$exe" --home "$home"
+          scripts/yu.sh -Run Stop --exe "$exe" --home "$home"
+          ! pgrep -f "$exe" >/dev/null
+
+      - name: Go 测试
+        run: go test ./internal/yulauncher/...
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: dist/${{ env.VERSION }}/*.tar.gz
           if-no-files-found: error
 
   release:
-    needs: build
+    name: 草稿 Release
+    needs: [web, windows, linux]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.web.outputs.version }}
     steps:
       - uses: actions/download-artifact@v4
         with:
-          path: artifacts
+          pattern: release-*
+          path: release
           merge-multiple: true
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: artifacts/*
-          draft: true  # 手动发布，审查后再 publish
-          generate_release_notes: true
+      - name: 校验和
+        working-directory: release
+        run: |
+          printf '%s\n' minio-yu-* | LC_ALL=C sort | while IFS= read -r f; do sha256sum -- "$f"; done >SHA256SUMS.txt
+          ls -l
+          cat SHA256SUMS.txt
 
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: MinIO Yu ${{ env.VERSION }}
+          draft: true # 审查后在 GitHub 上手动发布
+          prerelease: ${{ contains(env.VERSION, '-') }}
+          generate_release_notes: true
+          files: release/*
