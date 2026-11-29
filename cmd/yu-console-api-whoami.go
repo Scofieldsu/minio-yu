@@ -67,14 +67,22 @@ func yuHandleWhoami(w http.ResponseWriter, r *http.Request, mc *madmin.AdminClie
 		return
 	}
 	isRoot := info.AccountName == globalActiveCred.AccessKey
-	resp := yuWhoami{
+	yuJSON(w, http.StatusOK, yuWhoami{
 		AccessKey: info.AccountName,
 		IsRoot:    isRoot,
 		IsAdmin:   isRoot || yuPolicyIsAdmin(info.Policy),
-		Buckets:   make([]yuWhoamiBucket, 0, len(info.Buckets)),
-	}
-	for _, b := range info.Buckets {
-		resp.Buckets = append(resp.Buckets, yuWhoamiBucket{
+		Buckets:   yuWhoamiBuckets(info.Buckets),
+	})
+}
+
+// yuWhoamiBuckets 转换账号可访问的存储桶，隐藏回收站桶（与文件存储页的桶列表一致）
+func yuWhoamiBuckets(buckets []madmin.BucketAccessInfo) []yuWhoamiBucket {
+	out := make([]yuWhoamiBucket, 0, len(buckets))
+	for _, b := range buckets {
+		if b.Name == yuTrashBucket {
+			continue
+		}
+		out = append(out, yuWhoamiBucket{
 			Name:    b.Name,
 			Size:    b.Size,
 			Objects: b.Objects,
@@ -82,5 +90,5 @@ func yuHandleWhoami(w http.ResponseWriter, r *http.Request, mc *madmin.AdminClie
 			Write:   b.Access.Write,
 		})
 	}
-	yuJSON(w, http.StatusOK, resp)
+	return out
 }

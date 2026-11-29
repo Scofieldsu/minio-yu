@@ -21,6 +21,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/minio/madmin-go/v3"
 	"github.com/minio/pkg/v3/policy"
 )
 
@@ -61,5 +62,25 @@ func TestYuPolicyIsAdmin(t *testing.T) {
 				t.Fatalf("yuPolicyIsAdmin() = %v, want %v", got, c.want)
 			}
 		})
+	}
+}
+
+func TestYuWhoamiBucketsHidesTrash(t *testing.T) {
+	got := yuWhoamiBuckets([]madmin.BucketAccessInfo{
+		{Name: "docs", Size: 10, Objects: 2, Access: madmin.AccountAccess{Read: true, Write: true}},
+		{Name: yuTrashBucket, Size: 99, Objects: 9, Access: madmin.AccountAccess{Read: true, Write: true}},
+		{Name: "photos", Size: 5, Objects: 1, Access: madmin.AccountAccess{Read: true}},
+	})
+	want := []yuWhoamiBucket{
+		{Name: "docs", Size: 10, Objects: 2, Read: true, Write: true},
+		{Name: "photos", Size: 5, Objects: 1, Read: true},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("bucket %d: got %+v, want %+v", i, got[i], want[i])
+		}
 	}
 }
