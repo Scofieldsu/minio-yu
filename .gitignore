@@ -59,3 +59,4 @@ xl-meta
 /run/
 launcher/config.env
 launcher/logs/
+scripts/logs/

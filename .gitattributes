@@ -1,0 +1,5 @@
+# 快捷脚本的行尾固定：仓库开着 core.autocrlf，CRLF 的 .sh 在 Git Bash / Linux 上跑不了，.bat 必须是 CRLF
+scripts/**/*.sh text eol=lf
+scripts/**/*.bat text eol=crlf
+scripts/**/*.ps1 text eol=crlf
+scripts/release/* text eol=lf
