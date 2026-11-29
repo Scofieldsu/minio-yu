@@ -29,6 +29,7 @@ import (
 func wrapConsoleHandler(consoleHandler http.Handler) http.Handler {
 	yuFS := yuconsoleassets.GetAssets()
 	yuSPA := yuSPAHandler(yuFS)
+	yuStorageStart()
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Server", "MinIO Yu")
@@ -37,6 +38,14 @@ func wrapConsoleHandler(consoleHandler http.Handler) http.Handler {
 		// Yu API（新增）
 		case strings.HasPrefix(r.URL.Path, "/api/v1/yu/"):
 			handleYuAPI(w, r)
+		// 分享链接 /s/<code>：前端用 hash 路由
+		case strings.HasPrefix(r.URL.Path, "/s/"):
+			code := strings.TrimPrefix(r.URL.Path, "/s/")
+			if !yuShareCodeRe.MatchString(code) {
+				http.NotFound(w, r)
+				return
+			}
+			http.Redirect(w, r, "/#/s/"+code, http.StatusFound)
 		// Console API + WS（复用）
 		case strings.HasPrefix(r.URL.Path, "/api"), strings.HasPrefix(r.URL.Path, "/ws"):
 			consoleHandler.ServeHTTP(w, r)

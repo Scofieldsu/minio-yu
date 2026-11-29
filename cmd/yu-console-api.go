@@ -28,6 +28,10 @@ import (
 
 // handleYuAPI 处理 Yu API 请求（认证 + 路由分发）
 func handleYuAPI(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, yuSharePrefix) {
+		yuHandleShareAPI(w, r)
+		return
+	}
 	claims, err := auth.GetClaimsFromTokenInRequest(r)
 	if err != nil {
 		yuError(w, http.StatusUnauthorized, "Unauthorized")
@@ -59,6 +63,8 @@ func handleYuAPI(w http.ResponseWriter, r *http.Request) {
 		yuHandleCapacity(w, r, mc)
 	case strings.HasPrefix(path, "/api/v1/yu/config"):
 		yuHandleConfig(w, r, mc)
+	case strings.HasPrefix(path, yuStoragePrefix):
+		yuHandleStorage(w, r, claims, mc)
 	default:
 		http.NotFound(w, r)
 	}

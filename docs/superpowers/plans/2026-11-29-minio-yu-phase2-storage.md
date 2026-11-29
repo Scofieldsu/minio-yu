@@ -78,7 +78,7 @@
 | GET | `/_shares?mine=1` | | `{items:[ShareRecord], ttl_options:[3600,86400,604800,2592000,0]}` |
 | DELETE | `/_shares/{code}` | | `{ok}` |
 | GET | `/_search?q=&bucket=` | | `{results:[{bucket,name,isFolder,size?,lastModified?}], truncated}` |
-| GET | `/_stats?refresh=` | | `{buckets:{name:{size,count}}, trash:{size,count}, total:{size,count}, computing, updated_at}` |
+| GET | `/_stats?refresh=` | | `{buckets:{name:{size,count}}, trash:{size,count}, total:{size,count}, computing, updated_at, retention_days}` |
 | GET | `/_jobs/{id}` | | `{job}` |
 | GET / DELETE | `/_trash` | | `{items, retention_days}` / `{ok, purged}` |
 | POST | `/_trash/{id}/restore` | `{mode}` | `{job}`，结果 `{objects, path}`；冲突 409 `{error, suggestion}` |
