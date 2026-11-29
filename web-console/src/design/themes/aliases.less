@@ -1,0 +1,63 @@
+/**
+ * 派生令牌与旧变量别名。
+ * 全部声明在 html 上、引用 html 上的主题令牌，切主题时随之变化。业务代码里历史遗留的
+ * --vben-* / Vben 原生变量 / 零散别名都收口到这里，新代码请直接用 themes/index.less 里列出的令牌。
+ */
+html {
+  /* ── 色相派生：浅底与描边 ── */
+  --hue-indigo-soft: rgba(var(--hue-indigo-rgb), var(--soft-alpha));
+  --hue-green-soft: rgba(var(--hue-green-rgb), var(--soft-alpha));
+  --hue-blue-soft: rgba(var(--hue-blue-rgb), var(--soft-alpha));
+  --hue-orange-soft: rgba(var(--hue-orange-rgb), var(--soft-alpha));
+  --hue-red-soft: rgba(var(--hue-red-rgb), var(--soft-alpha));
+  --hue-violet-soft: rgba(var(--hue-violet-rgb), var(--soft-alpha));
+  --hue-cyan-soft: rgba(var(--hue-cyan-rgb), var(--soft-alpha));
+  --hue-slate-soft: rgba(var(--hue-slate-rgb), var(--soft-alpha));
+
+  /* 印章色只有水墨主题单独定义，其余主题等同强调色 */
+  --seal: var(--accent);
+  --seal-rgb: var(--accent-rgb);
+
+  /* ── linear-components.css 的 --vben-* 家族 ── */
+  --vben-primary: var(--accent);
+  --vben-primary-hover: var(--accent-hover);
+  --vben-primary-active: var(--accent-active);
+  --vben-primary-bg: var(--accent-bg);
+  --vben-success: var(--success-color);
+  --vben-warning: var(--warning-color);
+  --vben-error: var(--error-color);
+  --vben-info: var(--info-color);
+  --vben-text-primary: var(--text-primary);
+  --vben-text-secondary: var(--text-secondary);
+  --vben-text-tertiary: var(--text-muted);
+  --vben-text-disabled: var(--text-disabled);
+  --vben-bg-base: var(--bg-card);
+  --vben-bg-elevated: var(--bg-card-alt);
+  --vben-bg-hover: var(--bg-hover);
+  --vben-bg-active: var(--bg-active);
+  --vben-border: var(--border-color);
+  --vben-border-light: var(--border-light);
+  --vben-border-dark: var(--border-input);
+
+  /* ── 页面里零散用到的别名 ── */
+  --vben-text: var(--text-primary);
+  --vben-text-muted: var(--text-muted);
+  --vben-text-color-secondary: var(--text-secondary);
+  --vben-border-color: var(--border-color);
+  --vben-background-color: var(--bg-card);
+  --vben-bg-secondary: var(--bg-card-alt);
+  --vben-table-header-bg: var(--bg-card-alt);
+  --text-tertiary: var(--text-muted);
+  --text-color-tertiary: var(--text-muted);
+  --primary-color: var(--accent);
+  --card: var(--bg-card);
+  --component-background: var(--bg-card);
+  --fill-color: rgba(var(--fg-rgb), 0.03);
+  --bg-header: var(--header-bg-color);
+  --bg-sidebar: var(--sider-dark-bg-color);
+
+  /* ── Vben 原生变量（design/color.less 中的 less 变量引用它们） ── */
+  --text-color: var(--text-primary);
+  --component-background-color: var(--bg-card);
+  --app-content-background-color: var(--bg-page);
+}

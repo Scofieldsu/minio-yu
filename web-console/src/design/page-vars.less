@@ -1,0 +1,27 @@
+/* 业务页面通用样式。颜色变量（--bg-* / --text-* / --accent 等）由 design/themes 按主题提供。 */
+
+/* 通用卡片样式（Ant Design Vue）——适配 CSS 变量主题，供 .theme-card 复用 */
+.theme-card.ant-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+.theme-card.ant-card .ant-card-head {
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  min-height: 48px;
+}
+.theme-card.ant-card .ant-table {
+  background: transparent;
+}
+.theme-card.ant-card .ant-table-thead > tr > th {
+  background: var(--bg-card-alt);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+.theme-card.ant-card .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--border-color);
+}
+.theme-card.ant-card .ant-table-tbody > tr:hover > td {
+  background: var(--bg-card-alt);
+}

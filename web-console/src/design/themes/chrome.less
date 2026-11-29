@@ -1,0 +1,74 @@
+/**
+ * 框架层（页面底、顶部菜单、浮层）随主题变化的部分。
+ * 业务组件的通用覆盖在 linear-components.css，水墨专属的纸张与字体在 ink.less。
+ */
+
+/* 要压过 design/theme.less 里的 [data-theme='dark'] body { #000 } */
+html[data-app-theme] body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* ── 一级菜单分组色（MenuItemContent 写入 --menu-hue / --menu-hue-text） ──
+ * 晴空：文字与图标都上色，延续原来的多彩分区
+ * 曜石：只给图标上色，文字统一灰阶，选中项才提亮，避免深色顶栏上一排彩字
+ * 水墨：不上色，全靠墨色深浅；选中项下方一笔朱砂
+ * 绯红：不上色，灰字；选中项绯红字加底部细线（通用规则里的 --menu-indicator） */
+html[data-app-theme='sky'] .menu-hued {
+  color: var(--menu-hue);
+}
+
+html[data-app-theme='obsidian'] .menu-hued .anticon {
+  color: var(--menu-hue-text);
+}
+
+html[data-app-theme='ink'] .vben-basic-menu__sidebar-hor.ant-menu-horizontal {
+  > .ant-menu-item-selected,
+  > .ant-menu-submenu-selected {
+    font-weight: 600;
+
+    &::after {
+      bottom: 9px;
+      height: 3px;
+      border-radius: 2px;
+      border-bottom-color: transparent;
+      background: linear-gradient(
+        90deg,
+        rgba(var(--seal-rgb), 0) 0%,
+        rgba(var(--seal-rgb), 0.85) 14%,
+        var(--seal) 50%,
+        rgba(var(--seal-rgb), 0.7) 88%,
+        rgba(var(--seal-rgb), 0) 100%
+      );
+    }
+  }
+}
+
+/* ── 主题切换：View Transitions 圆形展开（AppThemePicker），关掉浏览器默认的交叉淡化 ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* 系统开启「减少动态效果」时，所有过渡与动画压到几乎为零 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── 下拉 / 弹出层 ── */
+html[data-app-theme] {
+  .ant-dropdown .ant-dropdown-menu,
+  .ant-popover .ant-popover-inner,
+  .ant-select-dropdown {
+    background-color: var(--bg-popup);
+    box-shadow: var(--shadow-popup);
+  }
+}

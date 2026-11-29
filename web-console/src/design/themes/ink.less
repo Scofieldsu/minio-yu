@@ -1,0 +1,133 @@
+/**
+ * 水墨 Ink —— 国画意趣的素色主题
+ * 设计思路（不是给彩色界面盖一层灰）：
+ * - 底：宣纸。页面是带纤维颗粒的暖白生宣（#f1ece1），卡片是更细腻的熟宣（#faf8f2），边框是淡墨勾线
+ * - 字：墨分五色。焦墨 #24211d 正文、重墨 #5a544b 次要、淡墨 #8f877a 辅助、清墨 #bdb5a6 禁用
+ * - 色：浅绛设色。模块 / 平台的区分色换成去饱和的矿物颜料（黛、石绿、花青、赭石、青莲、石青），
+ *   只做暗示；主操作是浓墨，唯一醒目的颜色是朱砂，像画上的印章——用在菜单选中、错误和生产环境
+ * - 形：标题用宋体，圆角收小，去掉投影，靠留白和细线分层
+ */
+html[data-app-theme='ink'] {
+  --bg-page: #f1ece1;
+  --bg-card: #faf8f2;
+  --bg-card-alt: #f4efe5;
+  --bg-input: #fdfbf7;
+  --bg-popup: #fcfaf5;
+  --bg-hover: rgb(60 45 25 / 3.5%);
+  --bg-active: rgb(47 43 38 / 7%);
+  --border-color: #ddd5c6;
+  --border-light: #e9e3d7;
+  --border-input: #cfc6b4;
+  --text-primary: #24211d;
+  --text-secondary: #5a544b;
+  --text-muted: #8f877a;
+  --text-disabled: #bdb5a6;
+  --fg-rgb: 48, 38, 26;
+  --accent: #2f2b26;
+  --accent-hover: #4a443c;
+  --accent-active: #1b1915;
+  --accent-rgb: 47, 43, 38;
+  --accent-bg: rgb(47 43 38 / 6%);
+  --accent-contrast: #f6f2e9;
+  --focus-ring: rgb(47 43 38 / 12%);
+
+  /* 朱砂：全主题唯一的高饱和色 */
+  --seal: #b23a2a;
+  --seal-rgb: 178, 58, 42;
+  --success-color: #4f7a5c;
+  --warning-color: #a8722f;
+  --error-color: #b23a2a;
+  --info-color: #45627d;
+  --soft-alpha: 0.1;
+  --hue-indigo: #4a5068; /* 黛 */
+  --hue-indigo-text: #3d4256;
+  --hue-indigo-rgb: 74, 80, 104;
+  --hue-green: #557d62; /* 石绿 */
+  --hue-green-text: #42654d;
+  --hue-green-rgb: 85, 125, 98;
+  --hue-blue: #4a6680; /* 花青 */
+  --hue-blue-text: #3b5268;
+  --hue-blue-rgb: 74, 102, 128;
+  --hue-orange: #a2693a; /* 赭石 */
+  --hue-orange-text: #86552d;
+  --hue-orange-rgb: 162, 105, 58;
+  --hue-red: #b23a2a; /* 朱砂 */
+  --hue-red-text: #962f22;
+  --hue-red-rgb: 178, 58, 42;
+  --hue-violet: #74607a; /* 青莲 */
+  --hue-violet-text: #5d4c63;
+  --hue-violet-rgb: 116, 96, 122;
+  --hue-cyan: #4c7677; /* 石青 */
+  --hue-cyan-text: #3b5f60;
+  --hue-cyan-rgb: 76, 118, 119;
+  --hue-slate: #7b746a; /* 淡墨 */
+  --hue-slate-text: #5a544b;
+  --hue-slate-rgb: 123, 116, 106;
+  --header-text: #24211d;
+  --header-text-muted: #5a544b;
+  --header-border: #d9d0bf;
+  --header-hover-bg: rgb(60 45 25 / 5%);
+  --menu-text: #5a544b;
+  --menu-text-hover: #24211d;
+  --menu-text-active: #24211d;
+  --menu-hover-bg: transparent;
+  --menu-active-bg: transparent;
+  --menu-indicator: var(--seal);
+  --shadow-popup: 0 6px 20px rgb(60 45 25 / 12%), 0 0 0 1px rgb(60 45 25 / 6%);
+  --scrollbar: rgb(60 45 25 / 16%);
+  --scrollbar-hover: rgb(60 45 25 / 30%);
+  --font-heading: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+
+  /* 生宣纤维颗粒 + 左上、右下两处极淡的墨晕 */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.25 0 0 0 0 0.16 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ink-wash:
+    radial-gradient(900px 420px at 0% 0%, rgb(70 60 48 / 7%), transparent 70%),
+    radial-gradient(1100px 520px at 100% 100%, rgb(70 60 48 / 8%), transparent 70%);
+
+  color-scheme: light;
+
+  /* ── 宣纸底 ── */
+  .vben-layout-content {
+    background-attachment: fixed;
+    background-image: var(--paper-grain), var(--ink-wash);
+  }
+
+  /* ── 宋体标题：只给标题，正文仍用黑体保证小字号可读 ── */
+  .ant-card-head-title,
+  .ant-modal-title,
+  .ant-drawer-title,
+  .ant-descriptions-title,
+  .sec-title,
+  .filter-section-title,
+  .menu-chip,
+  .vben-basic-menu__sidebar-hor > .ant-menu-item,
+  .vben-basic-menu__sidebar-hor > .ant-menu-submenu > .ant-menu-submenu-title,
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── 主按钮：浓墨实底，字是纸色（ghost 主按钮是透明底，保持墨色字） ── */
+  .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):not(.ant-btn-background-ghost) {
+    color: var(--accent-contrast) !important;
+  }
+
+  /* 禁用的主按钮不能是一块浓墨，退成淡墨描边 */
+  .ant-btn-primary:disabled {
+    border-color: var(--border-color) !important;
+    background: rgba(var(--fg-rgb), 0.04) !important;
+    color: var(--text-disabled) !important;
+  }
+
+  /* ── 表头下边一道稍重的墨线 ── */
+  .ant-table-thead > tr > th {
+    border-bottom-color: var(--border-input) !important;
+  }
+
+  ::selection {
+    background: rgba(var(--seal-rgb), 0.16);
+  }
+}

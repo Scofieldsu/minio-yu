@@ -1,0 +1,26 @@
+/**
+ * 界面主题：晴空 Sky / 曜石 Obsidian / 水墨 Ink / 绯红 Crimson
+ *
+ * html[data-app-theme] 决定整套令牌，各主题定义完全相同的一组变量名，业务样式只引用令牌：
+ *
+ *   表面   --bg-page --bg-card --bg-card-alt --bg-input --bg-popup --bg-hover --bg-active
+ *   线     --border-color --border-light --border-input
+ *   文字   --text-primary --text-secondary --text-muted --text-disabled
+ *          --fg-rgb（半透明线 / 底：rgba(var(--fg-rgb), .1)）
+ *   强调   --accent --accent-hover --accent-active --accent-rgb --accent-bg --accent-contrast --focus-ring
+ *   语义   --success-color --warning-color --error-color --info-color
+ *   色相   --hue-{indigo|green|blue|orange|red|violet|cyan|slate}[-text|-rgb|-soft]
+ *          模块、平台、标签的区分色。不要再写 #30a46c 之类的色值，用 var(--hue-green)
+ *   顶栏   --header-text --header-text-muted --header-border --header-hover-bg
+ *   菜单   --menu-text --menu-text-hover --menu-text-active --menu-hover-bg --menu-active-bg --menu-indicator
+ *   其他   --shadow-popup --scrollbar --scrollbar-hover --font-heading --seal
+ *
+ * 新增主题：复制一份 sky.less 改值，并在 enums/appEnum.ts、settings/themeSetting.ts、
+ * logics/theme/antdTheme.ts、index.html 的首帧脚本登记。
+ */
+@import 'sky.less';
+@import 'obsidian.less';
+@import 'ink.less';
+@import 'crimson.less';
+@import 'aliases.less';
+@import 'chrome.less';

@@ -1,0 +1,300 @@
+// 设置类页面共用的版式：状态条、卡片、浅色按钮、折叠区块。
+// 颜色全部取主题令牌（design/themes），四套主题下自动适配。
+// 含 :deep()，只能在页面的 <style scoped> 里 @import，不要放进全局样式。
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  font-size: 13px;
+
+  .stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  :deep(.anticon) {
+    margin-right: 4px;
+  }
+}
+
+.stat-tag {
+  padding: 0 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+
+  &.tag-blue {
+    color: var(--hue-blue-text);
+    background: rgba(var(--hue-blue-rgb), 0.14);
+  }
+
+  &.tag-purple {
+    color: var(--hue-violet-text);
+    background: rgba(var(--hue-violet-rgb), 0.14);
+  }
+
+  &.tag-green {
+    color: var(--hue-green-text);
+    background: rgba(var(--hue-green-rgb), 0.14);
+  }
+
+  &.tag-cyan {
+    color: var(--hue-cyan-text);
+    background: rgba(var(--hue-cyan-rgb), 0.14);
+  }
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+
+  &.ok {
+    background: var(--hue-green);
+  }
+
+  &.warn {
+    background: var(--hue-orange);
+  }
+
+  &.bad {
+    background: var(--hue-red);
+  }
+}
+
+.pf-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+// 卡片边框中性，选中用强调色；分类色只落在标签前的小圆点上
+.pf-card {
+  --pf-rgb: var(--accent-rgb);
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+
+  &.clickable {
+    cursor: pointer;
+  }
+
+  &:hover {
+    border-color: var(--border-input);
+  }
+
+  &.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  &.off {
+    opacity: 0.6;
+  }
+}
+
+// 分类色：.pf-card-{hue}，只影响 .pf-tag 前的小圆点
+@pf-hues: indigo, green, blue, orange, red, violet, cyan, slate;
+
+each(@pf-hues, {
+  .pf-card-@{value} {
+    --pf-rgb: ~'var(--hue-@{value}-rgb)';
+  }
+});
+
+.pf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pf-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgba(var(--fg-rgb), 0.05);
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--pf-rgb, var(--hue-slate-rgb)));
+  }
+}
+
+.pf-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(var(--fg-rgb), 0.1);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// 浅色按钮：主文字色 + 前景色描边，无填充；hover 边框加深、底色极浅。
+// 全局 .ant-btn-default 带 !important，这里要同级覆盖。
+.soft-btn(@hover-bg) {
+  &:not(:disabled) {
+    border-color: rgba(var(--fg-rgb), 0.15) !important;
+    color: var(--text-primary) !important;
+    background: transparent !important;
+
+    &:hover {
+      border-color: rgba(var(--fg-rgb), 0.3) !important;
+      color: var(--text-primary) !important;
+      background: @hover-bg !important;
+    }
+  }
+}
+
+.btn-soft-blue {
+  .soft-btn(rgba(var(--hue-blue-rgb), 0.06));
+}
+
+.btn-soft-cyan {
+  .soft-btn(rgba(var(--hue-cyan-rgb), 0.06));
+}
+
+.btn-soft-purple {
+  .soft-btn(rgba(var(--hue-violet-rgb), 0.06));
+}
+
+.btn-soft-orange {
+  .soft-btn(rgba(var(--hue-orange-rgb), 0.06));
+}
+
+.btn-soft-red {
+  .soft-btn(rgba(var(--hue-red-rgb), 0.06));
+}
+
+.btn-soft-green {
+  .soft-btn(rgba(var(--hue-green-rgb), 0.06));
+}
+
+// 兜底：没指定颜色的默认按钮用前景色描边；主按钮（保存）保持 antd 原样的颜色填充。
+// 在页面 scoped style 顶层调用。
+.outline-buttons() {
+  .ant-btn-default:not(.ant-btn-dangerous):not([class*='btn-soft-']) {
+    .soft-btn(rgba(var(--hue-blue-rgb), 0.06));
+  }
+}
+
+.sec-collapse {
+  background: var(--bg-card);
+}
+
+.hint {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.err {
+  color: var(--hue-red-text);
+}
+
+.warn-text {
+  color: var(--hue-orange-text);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  word-break: break-all;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.m-0 {
+  margin: 0;
+}
+
+@media (max-width: 1280px) {
+  .pf-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// 环境小标签：dev 蓝、prod 橙；global 表示不分环境
+.env-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  &.dev {
+    border-color: rgba(var(--hue-blue-rgb), 0.35);
+    background: rgba(var(--hue-blue-rgb), 0.1);
+    color: var(--hue-blue-text);
+  }
+
+  &.prod {
+    border-color: rgba(var(--hue-orange-rgb), 0.4);
+    background: rgba(var(--hue-orange-rgb), 0.12);
+    color: var(--hue-orange-text);
+  }
+
+  &.global {
+    border-color: rgba(var(--fg-rgb), 0.15);
+    background: rgba(var(--fg-rgb), 0.05);
+    color: var(--text-secondary);
+  }
+}
+
+// 有未保存修改的小圆点（环境切换按钮、区块标题旁）
+.unsaved-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--hue-orange);
+  vertical-align: 2px;
+}

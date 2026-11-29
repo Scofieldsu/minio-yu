@@ -1,0 +1,813 @@
+/**
+ * Linear 风格组件样式 - 全局覆盖
+ * 针对业务页面大量自定义样式，统一改成 Linear 风格
+ *
+ * 优先级：高于页面内的 scoped 样式（通过 :where 降低特异性，但用 !important 强制关键属性）
+ */
+
+/* ========================================
+   1. 尺寸变量（颜色变量 --vben-* 由 design/themes 按主题提供）
+   ======================================== */
+:root {
+  /* ── 尺寸系统 ── */
+  --vben-font-size-base: 13px;       /* 基础字号 */
+  --vben-font-size-sm: 12px;         /* 小字号 */
+  --vben-font-size-lg: 14px;         /* 大字号 */
+
+  --vben-spacing-xs: 4px;            /* 最小间距 */
+  --vben-spacing-sm: 8px;            /* 小间距 */
+  --vben-spacing: 12px;              /* 默认间距 */
+  --vben-spacing-lg: 16px;           /* 大间距 */
+  --vben-spacing-xl: 24px;           /* 超大间距 */
+
+  --vben-radius-sm: 2px;             /* 小圆角 */
+  --vben-radius: 4px;                /* 默认圆角 */
+  --vben-radius-lg: 6px;             /* 大圆角 */
+
+  --vben-control-height: 32px;       /* 控件高度 */
+  --vben-control-height-sm: 26px;    /* 小控件 */
+  --vben-control-height-lg: 38px;    /* 大控件 */
+}
+
+/* ========================================
+   2. antd 组件全局覆盖（强制 Linear 风格）
+   ======================================== */
+
+/* ── Table 表格 ── */
+.ant-table {
+  font-size: 13px !important;
+}
+
+.ant-table-thead > tr > th {
+  background: var(--vben-bg-elevated) !important;
+  color: var(--vben-text-primary) !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  padding: 8px 12px !important;        /* 紧凑行高 */
+  border-bottom: 1px solid var(--vben-border) !important;
+}
+
+.ant-table-tbody > tr > td {
+  padding: 8px 12px !important;        /* 和表头一致 */
+  border-bottom: 1px solid var(--vben-border-light) !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: var(--vben-bg-hover) !important;
+}
+
+/* 去掉斑马纹 */
+.ant-table-tbody > tr.ant-table-row-striped > td,
+.ant-table-tbody > tr.ant-table-row:nth-child(2n) > td {
+  background: transparent !important;
+}
+
+.ant-table-tbody > tr.ant-table-row:nth-child(2n):hover > td {
+  background: var(--vben-bg-hover) !important;
+}
+
+/* 激活行 */
+.ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--vben-bg-active) !important;
+}
+
+/* 表格紧凑模式 */
+.ant-table-small .ant-table-thead > tr > th,
+.ant-table-small .ant-table-tbody > tr > td {
+  padding: 6px 10px !important;
+}
+
+/* 测量行是 antd 算列宽用的隐形行，吃到上面的内边距和边框会在表头下多出一道空白 */
+.ant-table .ant-table-tbody > tr.ant-table-measure-row > td {
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+/* ── Card 卡片 ── */
+.ant-card {
+  border-radius: var(--vben-radius) !important;
+  border-color: var(--vben-border) !important;
+  box-shadow: none !important;         /* 去阴影 */
+}
+
+.ant-card-head {
+  background: transparent !important;
+  border-bottom-color: var(--vben-border-light) !important;
+  padding: 12px 16px !important;       /* 紧凑内边距 */
+  min-height: unset !important;
+}
+
+.ant-card-head-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--vben-text-primary) !important;
+}
+
+.ant-card-body {
+  padding: 16px !important;            /* 默认卡片内边距 */
+}
+
+.ant-card-small .ant-card-body {
+  padding: 12px !important;
+}
+
+/* theme-card 类（业务页面常用） */
+.theme-card.ant-card {
+  border: 1px solid var(--vben-border) !important;
+}
+
+.theme-card .ant-card-head {
+  background: var(--vben-bg-elevated) !important;
+}
+
+/* ── Button 按钮 ── */
+.ant-btn {
+  height: var(--vben-control-height) !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border-radius: var(--vben-radius) !important;
+  box-shadow: none !important;         /* 去阴影 */
+}
+
+.ant-btn-sm {
+  height: var(--vben-control-height-sm) !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
+.ant-btn-lg {
+  height: var(--vben-control-height-lg) !important;
+  padding: 0 16px !important;
+  font-size: 14px !important;
+}
+
+/* 主按钮 */
+.ant-btn-primary {
+  background: var(--vben-primary) !important;
+  border-color: var(--vben-primary) !important;
+}
+
+.ant-btn-primary:hover {
+  background: var(--vben-primary-hover) !important;
+  border-color: var(--vben-primary-hover) !important;
+}
+
+.ant-btn-primary:active {
+  background: var(--vben-primary-active) !important;
+  border-color: var(--vben-primary-active) !important;
+}
+
+/* 默认按钮 */
+.ant-btn-default {
+  border-color: var(--vben-border-dark) !important;
+  color: var(--vben-text-primary) !important;
+}
+
+.ant-btn-default:hover {
+  border-color: var(--vben-primary) !important;
+  color: var(--vben-primary) !important;
+}
+
+/* ── Input 输入框 ── */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker {
+  height: var(--vben-control-height) !important;
+  font-size: 13px !important;
+  border-radius: var(--vben-radius) !important;
+  border-color: var(--vben-border-dark) !important;
+}
+
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-input-number:hover,
+.ant-picker:hover {
+  border-color: var(--vben-primary) !important;
+}
+
+.ant-input:focus,
+.ant-input-affix-wrapper-focused,
+.ant-input-number-focused,
+.ant-picker-focused {
+  border-color: var(--vben-primary) !important;
+  box-shadow: 0 0 0 2px var(--focus-ring) !important;
+}
+
+/* 小尺寸输入框 */
+.ant-input-sm,
+.ant-input-affix-wrapper-sm,
+.ant-input-number-sm {
+  height: var(--vben-control-height-sm) !important;
+  font-size: 12px !important;
+}
+
+/* affix 包装（密码 / allowClear / 搜索等）内的输入：
+   外层 wrapper 已按 --vben-control-height 定高并 flex 居中，若内层 input 再被全局
+   height!important 撑成固定高，会超出内容区、值文本贴住下边框。这里让内层贴合外层
+   内容高度并用行高居中，一次修复密码框 / 带清除按钮输入框的同类问题。 */
+.ant-input-affix-wrapper input.ant-input {
+  height: 100% !important;
+  line-height: normal !important;
+  vertical-align: middle;
+  /* 定宽 + prefix/allowClear 时，input 固有宽度（size=20）会撑出外层盖住相邻元素 */
+  min-width: 0;
+}
+
+/* Textarea */
+/* antd 的 textarea 元素 class 也是 ant-input：无 count/allowClear 时外层没有
+   .ant-input-textarea 包裹（裸 textarea.ant-input），下面两条选择器都要覆盖，
+   否则会被上面 .ant-input 的 height:32px !important 压成单行。 */
+.ant-input-textarea textarea,
+textarea.ant-input {
+  font-size: 13px !important;
+  border-radius: var(--vben-radius) !important;
+  height: auto !important;
+}
+
+/* ── Select 下拉框 ── */
+.ant-select {
+  font-size: 13px !important;
+}
+
+.ant-select-selector {
+  height: var(--vben-control-height) !important;
+  border-radius: var(--vben-radius) !important;
+  border-color: var(--vben-border-dark) !important;
+}
+
+.ant-select-single .ant-select-selector {
+  display: flex;
+  align-items: center;
+}
+
+.ant-select:hover .ant-select-selector {
+  border-color: var(--vben-primary) !important;
+}
+
+.ant-select-focused .ant-select-selector {
+  border-color: var(--vben-primary) !important;
+  box-shadow: 0 0 0 2px var(--focus-ring) !important;
+}
+
+/* 下拉选项 */
+.ant-select-dropdown {
+  border-radius: var(--vben-radius-lg) !important;
+  box-shadow: var(--shadow-popup) !important;
+}
+
+.ant-select-item {
+  height: 32px !important;
+  /* line-height 必须 = height - 上下 padding（32 - 6*2 = 20），否则文字垂直方向
+     被内容区裁掉，选项只显示上半部分 */
+  line-height: 20px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+}
+
+.ant-select-item-option-selected {
+  background: var(--vben-bg-active) !important;
+  font-weight: 500 !important;
+}
+
+.ant-select-item-option-active {
+  background: var(--vben-bg-hover) !important;
+}
+
+/* ── Form 表单 ── */
+.ant-form-item {
+  margin-bottom: 16px !important;      /* 紧凑行距 */
+}
+
+.ant-form-item-label > label {
+  font-size: 13px !important;
+  color: var(--vben-text-primary) !important;
+  font-weight: 700 !important;
+  height: 28px !important;
+}
+
+.ant-form-item-label > label.ant-form-item-required::before {
+  color: var(--hue-red-text) !important;
+}
+
+/* 垂直布局表单 label 下边距 */
+.ant-form-vertical .ant-form-item-label {
+  padding-bottom: 4px !important;
+}
+
+/* 表单说明文字 */
+.ant-form-item-explain,
+.ant-form-item-extra {
+  font-size: 12px !important;
+  color: var(--vben-text-tertiary) !important;
+}
+
+/* ── Tag 标签 ── */
+.ant-tag {
+  font-size: 12px !important;
+  padding: 2px 8px !important;
+  border-radius: var(--vben-radius-sm) !important;
+  border: none !important;
+}
+
+/* 默认标签 */
+.ant-tag-default {
+  background: var(--vben-bg-elevated) !important;
+  color: var(--vben-text-primary) !important;
+}
+
+/* 主色标签 */
+.ant-tag-blue,
+.ant-tag-primary {
+  background: rgba(var(--accent-rgb), 0.12) !important;
+  color: var(--vben-primary) !important;
+}
+
+/* 成功标签 */
+.ant-tag-green,
+.ant-tag-success {
+  background: rgba(var(--hue-green-rgb), 0.12) !important;
+  color: var(--hue-green-text) !important;
+}
+
+/* 警告标签 */
+.ant-tag-orange,
+.ant-tag-warning {
+  background: rgba(var(--hue-orange-rgb), 0.12) !important;
+  color: var(--hue-orange-text) !important;
+}
+
+/* 错误标签 */
+.ant-tag-red,
+.ant-tag-error {
+  background: rgba(var(--hue-red-rgb), 0.12) !important;
+  color: var(--hue-red-text) !important;
+}
+
+/* 紫色标签 - 用于外部系统等特殊标记 */
+.ant-tag-purple {
+  background: rgba(var(--hue-violet-rgb), 0.12) !important;
+  color: var(--hue-violet-text) !important;
+}
+
+/* ── Checkbox / Radio ── */
+.ant-checkbox-inner,
+.ant-radio-inner {
+  border-radius: var(--vben-radius-sm) !important;
+  border-color: var(--vben-border-dark) !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner,
+.ant-radio-checked .ant-radio-inner {
+  background: var(--vben-primary) !important;
+  border-color: var(--vben-primary) !important;
+}
+
+.ant-checkbox-wrapper,
+.ant-radio-wrapper {
+  font-size: 13px !important;
+  color: var(--vben-text-primary) !important;
+}
+
+/* Radio Button */
+.ant-radio-button-wrapper {
+  height: var(--vben-control-height) !important;
+  line-height: 30px !important;
+  font-size: 13px !important;
+  border-color: var(--vben-border-dark) !important;
+}
+
+.ant-radio-button-wrapper-checked {
+  background: var(--vben-primary-bg) !important;
+  border-color: var(--vben-primary) !important;
+  color: var(--vben-primary) !important;
+}
+
+/* ── Modal 弹窗 ── */
+.ant-modal {
+  border-radius: var(--vben-radius-lg) !important;
+}
+
+.ant-modal-header {
+  background: var(--vben-bg-elevated) !important;
+  border-bottom-color: var(--vben-border-light) !important;
+  padding: 16px !important;
+  border-radius: var(--vben-radius-lg) var(--vben-radius-lg) 0 0 !important;
+}
+
+.ant-modal-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--vben-text-primary) !important;
+}
+
+.ant-modal-body {
+  padding: 16px !important;
+  font-size: 13px !important;
+}
+
+.ant-modal-footer {
+  padding: 12px 16px !important;
+  border-top-color: var(--vben-border-light) !important;
+}
+
+/* ── Divider 分隔线 ── */
+.ant-divider {
+  border-color: var(--vben-border-light) !important;
+}
+
+/* ── Descriptions 描述列表 ── */
+.ant-descriptions-item-label {
+  font-size: 13px !important;
+  color: var(--vben-text-primary) !important;
+  font-weight: 700 !important;
+}
+
+.ant-descriptions-item-content {
+  font-size: 13px !important;
+  color: var(--vben-text-primary) !important;
+}
+
+/* ========================================
+   3. 业务页面自定义组件样式统一
+   ======================================== */
+
+/* ── 页面容器 ── */
+.page {
+  gap: var(--vben-spacing) !important;
+}
+
+/* ── 筛选栏 ── */
+.filter-card {
+  border: 1px solid var(--vben-border) !important;
+}
+
+.filter-bar {
+  gap: var(--vben-spacing-sm) !important;
+}
+
+.filter-group {
+  gap: var(--vben-spacing-sm) !important;
+}
+
+.filter-label {
+  color: var(--vben-text-primary) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 32px !important;         /* 和控件高度对齐 */
+}
+
+.filter-section-title {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--vben-text-secondary) !important;
+}
+
+.filter-actions {
+  gap: var(--vben-spacing) !important;
+  padding-top: var(--vben-spacing-sm) !important;
+  border-top: 1px dashed var(--vben-border) !important;
+}
+
+/* ── 工具栏 ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--vben-spacing) !important;
+  flex-wrap: wrap;
+}
+
+.toolbar .label {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--vben-text-primary) !important;
+}
+
+.toolbar .hint {
+  font-size: 12px !important;
+  color: var(--vben-text-tertiary) !important;
+}
+
+/* ── 统计数字 ── */
+.hit-count,
+.stat-number {
+  color: var(--vben-primary) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.hit-count strong,
+.stat-number strong {
+  color: var(--vben-primary) !important;
+  font-size: 15px !important;
+}
+
+/* ── 状态颜色统一 ── */
+.text-success {
+  color: var(--hue-green-text) !important;
+}
+
+.text-warning {
+  color: var(--hue-orange-text) !important;
+}
+
+.text-error {
+  color: var(--hue-red-text) !important;
+}
+
+.text-info {
+  color: var(--hue-blue-text) !important;
+}
+
+.text-muted {
+  color: var(--vben-text-tertiary) !important;
+}
+
+/* ── 状态徽标：passed / failed / error / skipped，表格结果列、统计卡片共用 ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 12px;
+  border-radius: 12px;
+  font-size: var(--vben-font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  min-width: 52px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.status-badge::before {
+  font-weight: 700;
+  margin-right: 4px;
+}
+.status-badge.passed {
+  background: rgba(var(--hue-green-rgb), 0.12);
+  color: var(--hue-green-text);
+  border: 1px solid rgba(var(--hue-green-rgb), 0.35);
+}
+.status-badge.passed::before {
+  content: "✓";
+}
+.status-badge.failed {
+  background: rgba(var(--hue-red-rgb), 0.12);
+  color: var(--hue-red-text);
+  border: 1px solid rgba(var(--hue-red-rgb), 0.25);
+}
+.status-badge.failed::before {
+  content: "✗";
+}
+.status-badge.error {
+  background: rgba(var(--hue-red-rgb), 0.14);
+  color: var(--hue-red-text);
+  border: 1px solid rgba(var(--hue-red-rgb), 0.3);
+}
+.status-badge.error::before {
+  content: "⚠";
+}
+.status-badge.skipped {
+  background: rgba(var(--hue-orange-rgb), 0.12);
+  color: var(--hue-orange-text);
+  border: 1px solid rgba(var(--hue-orange-rgb), 0.25);
+}
+.status-badge.skipped::before {
+  content: "–";
+}
+
+/* ── 区块标题：中性文字，tint-* 只给图标上色。
+ * 加 sec-status 的标题在表达状态（运行中 / 有失败），这时才用彩色块 ── */
+.sec-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: var(--vben-font-size-base);
+  line-height: 1;
+  padding: 5px 0;
+  color: var(--text-primary);
+}
+.sec-title.sec-status {
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+.sec-title:not(.sec-status)[class*='tint-'] {
+  background: none;
+  color: var(--text-primary);
+}
+.sec-title.tint-indigo:not(.sec-status) .anticon { color: var(--hue-indigo-text); }
+.sec-title.tint-green:not(.sec-status) .anticon { color: var(--hue-green-text); }
+.sec-title.tint-blue:not(.sec-status) .anticon { color: var(--hue-blue-text); }
+.sec-title.tint-orange:not(.sec-status) .anticon { color: var(--hue-orange-text); }
+.sec-title.tint-red:not(.sec-status) .anticon { color: var(--hue-red-text); }
+.sec-title.tint-purple:not(.sec-status) .anticon { color: var(--hue-violet-text); }
+.sec-title.tint-cyan:not(.sec-status) .anticon { color: var(--hue-cyan-text); }
+html[data-app-theme='ink'] .sec-title:not(.sec-status) .anticon { color: var(--text-secondary); }
+.tint-indigo { background: rgba(var(--hue-indigo-rgb), 0.12); color: var(--hue-indigo-text); }
+.tint-green  { background: rgba(var(--hue-green-rgb), 0.12); color: var(--hue-green-text); }
+.tint-blue   { background: rgba(var(--hue-blue-rgb), 0.12); color: var(--hue-blue-text); }
+.tint-orange { background: rgba(var(--hue-orange-rgb), 0.12); color: var(--hue-orange-text); }
+.tint-red    { background: rgba(var(--hue-red-rgb), 0.12); color: var(--hue-red-text); }
+.tint-purple { background: rgba(var(--hue-violet-rgb), 0.12); color: var(--hue-violet-text); }
+.tint-cyan   { background: rgba(var(--hue-cyan-rgb), 0.12); color: var(--hue-cyan-text); }
+
+/* ── 平台标识：颜色只落在小圆点和字标（A/B/C/D）上，标签与卡片保持中性，
+ * 免得和通过 / 失败 / 警告的状态色混在一起 ── */
+.pf-a { --pf-rgb: var(--hue-red-rgb); }
+.pf-b { --pf-rgb: var(--hue-blue-rgb); }
+.pf-c { --pf-rgb: var(--hue-orange-rgb); }
+.pf-d { --pf-rgb: var(--hue-green-rgb); }
+.pf-dot::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: rgb(var(--pf-rgb, var(--hue-slate-rgb)));
+}
+
+/* ── 提示区块统一配色：浅底 + 感叹号同色 ── */
+.ant-alert {
+  border-radius: var(--vben-radius-lg);
+}
+.ant-alert-info {
+  background: rgba(var(--hue-blue-rgb), 0.06) !important;
+  border: 1px solid rgba(var(--hue-blue-rgb), 0.25) !important;
+}
+.ant-alert-info .ant-alert-icon {
+  color: var(--hue-blue-text) !important;
+}
+.ant-alert-success {
+  background: rgba(var(--hue-green-rgb), 0.06) !important;
+  border: 1px solid rgba(var(--hue-green-rgb), 0.25) !important;
+}
+.ant-alert-success .ant-alert-icon {
+  color: var(--hue-green-text) !important;
+}
+.ant-alert-warning {
+  background: rgba(var(--hue-orange-rgb), 0.06) !important;
+  border: 1px solid rgba(var(--hue-orange-rgb), 0.25) !important;
+}
+.ant-alert-warning .ant-alert-icon {
+  color: var(--hue-orange-text) !important;
+}
+.ant-alert-error {
+  background: rgba(var(--hue-red-rgb), 0.06) !important;
+  border: 1px solid rgba(var(--hue-red-rgb), 0.25) !important;
+}
+.ant-alert-error .ant-alert-icon {
+  color: var(--hue-red-text) !important;
+}
+
+/* ── Mark 描述 ── */
+.mark-desc {
+  color: var(--vben-text-tertiary) !important;
+  font-size: 12px !important;
+}
+
+.mark-checkbox-group {
+  gap: var(--vben-spacing-xs) var(--vben-spacing) !important;
+}
+
+/* ── 旧的硬编码颜色覆盖 ── */
+.radio-and.ant-radio-button-wrapper-checked {
+  border-color: var(--vben-primary) !important;
+  color: var(--vben-primary) !important;
+}
+
+.radio-or.ant-radio-button-wrapper-checked {
+  border-color: var(--vben-warning) !important;
+  color: var(--hue-orange-text) !important;
+}
+
+/* ========================================
+   4. 滚动条样式（可选，Linear 风格极细滚动条）
+   ======================================== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+/* ========================================
+   5. 响应式调整（小屏幕进一步紧凑）
+   ======================================== */
+/* 设置页：字段标签用黑色加粗文字，和内容同一行 */
+.field-chip,
+.line-form .ant-form-item-label > label {
+  display: inline-flex !important;
+  align-items: center;
+  width: fit-content;
+  height: auto !important;
+  margin: 0;
+  padding: 0 !important;
+  border-radius: 0;
+  color: var(--vben-text-primary) !important;
+  background: transparent;
+  font-size: 13px !important;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* 同一表单内各项共用一列标签宽度（取最长标签），控件左边起点对齐 */
+.line-form {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.line-form > * {
+  grid-column: 1 / -1;
+}
+
+.line-form > .ant-form-item,
+.line-form > .ant-form-item > .ant-form-item-row {
+  display: grid !important;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: start;
+}
+
+.line-form .ant-form-item-label {
+  flex: none !important;
+  width: auto !important;
+  max-width: none !important;
+  padding: 5px 0 0 !important;
+  text-align: left !important;
+}
+
+.line-form .ant-form-item-control {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0;
+  max-width: none !important;
+}
+
+.line-form > .ant-form-item > .ant-form-item-row > .ant-form-item-control {
+  grid-column: 2;
+}
+
+.line-form .ant-input,
+.line-form .ant-input-affix-wrapper,
+.line-form .ant-select {
+  max-width: 100%;
+}
+
+.line-form .ant-input-number-group-wrapper {
+  display: inline-flex;
+  width: 168px;
+  max-width: 100%;
+}
+
+.line-form .ant-input-number-group {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.line-form .ant-input-number {
+  flex: 1 1 auto;
+  width: auto !important;
+  min-width: 0;
+}
+
+.line-form .ant-input-number-group-addon {
+  display: flex !important;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --vben-font-size-base: 12px;
+    --vben-spacing: 8px;
+    --vben-control-height: 28px;
+  }
+
+  .ant-card-body {
+    padding: 12px !important;
+  }
+
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    padding: 6px 8px !important;
+  }
+}

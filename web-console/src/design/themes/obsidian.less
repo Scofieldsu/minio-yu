@@ -1,0 +1,77 @@
+/**
+ * 曜石 Obsidian —— 暗色主题
+ * 参考 Linear / Vercel Geist / GitHub Dark：
+ * - 不用纯黑，冷调中性灰按亮度分层（页面 #0c0d10 < 卡片 #16171b < 浮层 #1c1d22），层级靠 1px 边框而不是阴影
+ * - 文字不用纯白，主次三级（#e7e8eb / #a3a7b0 / #6e737d），降低眩光
+ * - 彩色只提亮不加饱和：填充用原色，浅底上的文字换成更亮的一阶，保证 4.5:1 对比度
+ * - 顶栏与页面同一色系，菜单默认灰字，只有选中项亮起并带强调色指示条
+ */
+html[data-app-theme='obsidian'] {
+  --bg-page: #0c0d10;
+  --bg-card: #16171b;
+  --bg-card-alt: #1c1d22;
+  --bg-input: #111215;
+  --bg-popup: #1c1d22;
+  --bg-hover: rgb(255 255 255 / 4%);
+  --bg-active: rgb(124 128 247 / 16%);
+  --border-color: #2a2c32;
+  --border-light: #212227;
+  --border-input: #33363d;
+  --text-primary: #e7e8eb;
+  --text-secondary: #a3a7b0;
+  --text-muted: #6e737d;
+  --text-disabled: #474b53;
+  --fg-rgb: 231, 232, 235;
+  --accent: #7c80f7;
+  --accent-hover: #8f92f9;
+  --accent-active: #686cf0;
+  --accent-rgb: 124, 128, 247;
+  --accent-bg: rgb(124 128 247 / 14%);
+  --accent-contrast: #fff;
+  --focus-ring: rgb(124 128 247 / 25%);
+  --success-color: #4cc38a;
+  --warning-color: #ff9a52;
+  --error-color: #ff6b6f;
+  --info-color: #5eb1ff;
+  --soft-alpha: 0.16;
+  --hue-indigo: #7c80f7;
+  --hue-indigo-text: #a9acff;
+  --hue-indigo-rgb: 124, 128, 247;
+  --hue-green: #30a46c;
+  --hue-green-text: #4cc38a;
+  --hue-green-rgb: 48, 164, 108;
+  --hue-blue: #0090ff;
+  --hue-blue-text: #5eb1ff;
+  --hue-blue-rgb: 0, 144, 255;
+  --hue-orange: #f76b15;
+  --hue-orange-text: #ff9a52;
+  --hue-orange-rgb: 247, 107, 21;
+  --hue-red: #e5484d;
+  --hue-red-text: #ff7b7f;
+  --hue-red-rgb: 229, 72, 77;
+  --hue-violet: #9a5cd6;
+  --hue-violet-text: #c29df2;
+  --hue-violet-rgb: 154, 92, 214;
+  --hue-cyan: #00a2c7;
+  --hue-cyan-text: #4ccce6;
+  --hue-cyan-rgb: 0, 162, 199;
+  --hue-slate: #6e737d;
+  --hue-slate-text: #a3a7b0;
+  --hue-slate-rgb: 110, 115, 125;
+  --header-text: #e7e8eb;
+  --header-text-muted: #a3a7b0;
+  --header-border: #222328;
+  --header-hover-bg: rgb(255 255 255 / 5%);
+  --menu-text: #a3a7b0;
+  --menu-text-hover: #e7e8eb;
+  --menu-text-active: #fff;
+  --menu-hover-bg: rgb(255 255 255 / 4%);
+  --menu-active-bg: rgb(255 255 255 / 6%);
+  --menu-indicator: var(--accent);
+  --shadow-popup: 0 8px 24px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 5%);
+  --scrollbar: rgb(255 255 255 / 12%);
+  --scrollbar-hover: rgb(255 255 255 / 22%);
+  --font-heading: inherit;
+
+  color-scheme: dark;
+}

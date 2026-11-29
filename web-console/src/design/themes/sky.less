@@ -1,0 +1,92 @@
+/**
+ * 晴空 Sky —— 默认亮色主题（保留原有配色）
+ * 白底卡片 + 浅灰页面，Linear 靛蓝做唯一强调色，Radix 第 9 阶色区分模块与状态。
+ * 令牌名称在各主题间完全一致，见 themes/index.less 的说明。
+ */
+:root,
+html[data-app-theme='sky'] {
+  /* ── 表面层级：页面 < 卡片 < 浮层 ── */
+  --bg-page: #fafafa;
+  --bg-card: #fff;
+  --bg-card-alt: #fafafa;
+  --bg-input: #fff;
+  --bg-popup: #fff;
+  --bg-hover: rgb(0 0 0 / 2%);
+  --bg-active: rgb(99 102 241 / 12%);
+
+  /* ── 线 ── */
+  --border-color: #e5e5e5;
+  --border-light: #f0f0f0;
+  --border-input: #d4d4d8;
+
+  /* ── 文字 ── */
+  --text-primary: #1c2024;
+  --text-secondary: #60646c;
+  --text-muted: #9ca3af;
+  --text-disabled: #d4d4d8;
+
+  /* 前景色 RGB：画半透明分隔线 / 悬停底时用 rgba(var(--fg-rgb), a) */
+  --fg-rgb: 15, 23, 42;
+
+  /* ── 强调色 ── */
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-active: #4338ca;
+  --accent-rgb: 99, 102, 241;
+  --accent-bg: rgb(99 102 241 / 8%);
+  --accent-contrast: #fff;
+  --focus-ring: rgb(99 102 241 / 10%);
+
+  /* ── 语义色 ── */
+  --success-color: #30a46c;
+  --warning-color: #f76b15;
+  --error-color: #e5484d;
+  --info-color: #0090ff;
+
+  /* ── 色相：模块 / 平台 / 标签用。solid 填充与边框，text 浅底上的文字 ── */
+  --soft-alpha: 0.12;
+  --hue-indigo: #6366f1;
+  --hue-indigo-text: #4f46e5;
+  --hue-indigo-rgb: 99, 102, 241;
+  --hue-green: #30a46c;
+  --hue-green-text: #248a55;
+  --hue-green-rgb: 48, 164, 108;
+  --hue-blue: #0090ff;
+  --hue-blue-text: #07c;
+  --hue-blue-rgb: 0, 144, 255;
+  --hue-orange: #f76b15;
+  --hue-orange-text: #c2410c;
+  --hue-orange-rgb: 247, 107, 21;
+  --hue-red: #e5484d;
+  --hue-red-text: #c4232b;
+  --hue-red-rgb: 229, 72, 77;
+  --hue-violet: #7c3aed;
+  --hue-violet-text: #6e56cf;
+  --hue-violet-rgb: 124, 58, 237;
+  --hue-cyan: #06b6d4;
+  --hue-cyan-text: #0e7490;
+  --hue-cyan-rgb: 6, 182, 212;
+  --hue-slate: #64748b;
+  --hue-slate-text: #4b5563;
+  --hue-slate-rgb: 100, 116, 139;
+
+  /* ── 顶栏与菜单 ── */
+  --header-text: #1c2024;
+  --header-text-muted: #60646c;
+  --header-border: #eee;
+  --header-hover-bg: #f6f6f6;
+  --menu-text: #1c2024;
+  --menu-text-hover: var(--accent);
+  --menu-text-active: var(--accent);
+  --menu-hover-bg: transparent;
+  --menu-active-bg: transparent;
+  --menu-indicator: var(--accent);
+
+  /* ── 杂项 ── */
+  --shadow-popup: 0 4px 12px rgb(0 0 0 / 8%);
+  --scrollbar: rgb(0 0 0 / 10%);
+  --scrollbar-hover: rgb(0 0 0 / 20%);
+  --font-heading: inherit;
+
+  color-scheme: light;
+}

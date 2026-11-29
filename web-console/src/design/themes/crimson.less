@@ -1,0 +1,106 @@
+/**
+ * 绯红 Crimson —— 企业控制台风格的亮色主题
+ * - 底：白顶栏、白卡片，页面是偏冷的浅灰（#f6f7fb），层级靠 1px 浅灰线，不用投影
+ * - 字：藏青调的炭黑 #1f2633 做标题和数字，灰阶 #5e6573 / #8f959e 做说明
+ * - 色：绯红 #bb2838 是唯一的品牌色，只出现在主按钮、选中项（菜单 / 标签页下划线）和区块标题图标上；
+ *   错误色换成更亮、偏橙的朱红，和品牌色拉开距离；链接用沉稳的钴蓝，避免满屏红字
+ */
+html[data-app-theme='crimson'] {
+  --bg-page: #f6f7fb;
+  --bg-card: #fff;
+  --bg-card-alt: #f9fafc;
+  --bg-input: #fff;
+  --bg-popup: #fff;
+  --bg-hover: rgb(31 38 51 / 3%);
+  /* 选中行 / 选中项用中性灰蓝：整行淡红底看起来像报错 */
+  --bg-active: rgb(31 38 51 / 5%);
+  --border-color: #e5e7ec;
+  --border-light: #eef0f4;
+  --border-input: #d5d9e0;
+  --text-primary: #1f2633;
+  --text-secondary: #5e6573;
+  --text-muted: #8f959e;
+  --text-disabled: #c4c8cf;
+  --fg-rgb: 31, 38, 51;
+  --accent: #bb2838;
+  --accent-hover: #a52131;
+  --accent-active: #8f1b2a;
+  --accent-rgb: 187, 40, 56;
+  --accent-bg: rgb(187 40 56 / 7%);
+  --accent-contrast: #fff;
+  --focus-ring: rgb(187 40 56 / 12%);
+  --success-color: #1a9e5f;
+  --warning-color: #e07b12;
+  --error-color: #e8463a;
+  --info-color: #2e6be6;
+  --soft-alpha: 0.1;
+  --hue-indigo: #5160d6;
+  --hue-indigo-text: #3f4dc0;
+  --hue-indigo-rgb: 81, 96, 214;
+  --hue-green: #1a9e5f;
+  --hue-green-text: #14804c;
+  --hue-green-rgb: 26, 158, 95;
+  --hue-blue: #2e6be6;
+  --hue-blue-text: #1f56c2;
+  --hue-blue-rgb: 46, 107, 230;
+  --hue-orange: #e07b12;
+  --hue-orange-text: #b45f08;
+  --hue-orange-rgb: 224, 123, 18;
+  --hue-red: #e8463a;
+  --hue-red-text: #c9362b;
+  --hue-red-rgb: 232, 70, 58;
+  --hue-violet: #7c5ce0;
+  --hue-violet-text: #6544c8;
+  --hue-violet-rgb: 124, 92, 224;
+  --hue-cyan: #0f9aaf;
+  --hue-cyan-text: #0b7a8b;
+  --hue-cyan-rgb: 15, 154, 175;
+  --hue-slate: #6b7385;
+  --hue-slate-text: #4e5566;
+  --hue-slate-rgb: 107, 115, 133;
+  --header-text: #1f2633;
+  --header-text-muted: #5e6573;
+  --header-border: #e8eaef;
+  --header-hover-bg: #f4f5f8;
+  --menu-text: #4a5160;
+  --menu-text-hover: #1f2633;
+  --menu-text-active: var(--accent);
+  --menu-hover-bg: transparent;
+  --menu-active-bg: transparent;
+  --menu-indicator: var(--accent);
+  --shadow-popup: 0 6px 20px rgb(31 38 51 / 8%), 0 0 0 1px rgb(31 38 51 / 5%);
+  --scrollbar: rgb(31 38 51 / 12%);
+  --scrollbar-hover: rgb(31 38 51 / 22%);
+  --font-heading: inherit;
+
+  color-scheme: light;
+
+  /* ── 区块标题：图标统一绯红，像参考页里的红色小标题 ── */
+  .sec-title:not(.sec-status) .anticon {
+    color: var(--accent);
+  }
+
+  /* ── 统计数字用炭黑粗体，红色留给品牌和选中 ── */
+  .hit-count,
+  .stat-number,
+  .hit-count strong,
+  .stat-number strong {
+    color: var(--text-primary) !important;
+  }
+
+  /* 主色标签在其他主题里等同强调色；这里强调色是红的，蓝色标签要回到蓝色，免得看着像报错 */
+  .ant-tag-blue {
+    background: rgba(var(--hue-blue-rgb), 0.12) !important;
+    color: var(--hue-blue-text) !important;
+  }
+
+  /* ── 表头：浅灰底、灰字，与参考页一致 ── */
+  .ant-table-thead > tr > th {
+    color: var(--text-secondary) !important;
+    font-weight: 500;
+  }
+
+  ::selection {
+    background: rgba(var(--accent-rgb), 0.14);
+  }
+}

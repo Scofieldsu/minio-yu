@@ -1,0 +1,164 @@
+@basic-menu-prefix-cls: ~'@{namespace}-basic-menu';
+
+.app-top-menu-popup {
+  min-width: 150px;
+}
+
+.@{basic-menu-prefix-cls} {
+  width: 100%;
+
+  .ant-menu-item {
+    transition: unset;
+  }
+
+  // 顶部水平菜单：颜色全部取自主题令牌（--menu-*），不依赖 antd 的 light / dark 菜单配色。
+  // 前缀 html[data-app-theme] 用来压过 antd CSS-in-JS 的同级选择器。
+  html[data-app-theme] &__sidebar-hor.ant-menu-horizontal {
+    display: flex;
+    align-items: center;
+    border-bottom: none;
+    background-color: transparent;
+    line-height: @header-height;
+
+    > .ant-menu-item,
+    > .ant-menu-submenu {
+      height: @header-height;
+      color: var(--menu-text);
+      transition:
+        color 0.15s,
+        background-color 0.15s;
+
+      > .ant-menu-submenu-title {
+        height: @header-height;
+        color: inherit;
+        line-height: @header-height;
+      }
+
+      &::after {
+        right: 16px;
+        left: 16px;
+        border-bottom-width: 2px;
+        border-bottom-color: transparent;
+      }
+
+      &:hover,
+      &.ant-menu-submenu-open,
+      &.ant-menu-submenu-active {
+        color: var(--menu-text-hover);
+        background-color: var(--menu-hover-bg);
+
+        &::after {
+          border-bottom-color: transparent;
+        }
+      }
+
+      &.ant-menu-item-selected,
+      &.ant-menu-submenu-selected {
+        color: var(--menu-text-active);
+        background-color: var(--menu-active-bg);
+
+        &::after {
+          border-bottom-color: var(--menu-indicator);
+        }
+      }
+    }
+
+    // meta.menuDivider：与前面主菜单之间的竖线；线画在项外，悬停底色不会盖住它
+    > .ant-menu-item.menu-item--divider {
+      margin-left: 17px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: -9px;
+        height: 20px;
+        transform: translateY(-50%);
+        border-left: 1px solid var(--border-color);
+      }
+    }
+  }
+
+  .ant-menu-submenu,
+  .ant-menu-submenu-inline {
+    transition: unset;
+  }
+
+  .ant-menu-inline.ant-menu-sub {
+    transition: unset;
+    box-shadow: unset !important;
+  }
+}
+
+// 下拉层挂在 body 下，拿不到一级菜单写的 --menu-hue，按色相名挂 class 补上
+@menu-hues: indigo, green, blue, orange, red, violet, cyan, slate;
+
+each(@menu-hues, {
+  .app-top-menu-popup.menu-popup--@{value} {
+    --menu-hue: ~'var(--hue-@{value})';
+    --menu-hue-text: ~'var(--hue-@{value}-text)';
+    --menu-hue-rgb: ~'var(--hue-@{value}-rgb)';
+  }
+});
+
+// 顶部菜单展开的下拉层
+html[data-app-theme] .app-top-menu-popup {
+  > .ant-menu {
+    min-width: 188px;
+    padding: 4px;
+    background-color: var(--bg-popup);
+    box-shadow: var(--shadow-popup);
+  }
+
+  .ant-menu-item-group-title {
+    padding: 8px 12px 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .ant-menu-item-group + .ant-menu-item-group {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .ant-menu-item,
+  .ant-menu-submenu-title {
+    height: 36px;
+    margin: 2px 0;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    line-height: 36px;
+
+    &:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-hover);
+    }
+  }
+
+  .ant-menu-item-selected {
+    color: var(--menu-hue-text, var(--accent));
+    background-color: rgba(var(--menu-hue-rgb, var(--accent-rgb)), 0.1);
+    font-weight: 600;
+  }
+}
+
+html[data-app-theme='sky'],
+html[data-app-theme='obsidian'] {
+  .app-top-menu-popup .vben-basic-menu-item-content-wrapper__icon {
+    color: var(--menu-hue-text, inherit);
+  }
+}
+
+// 水墨不给下拉项上色，选中靠墨色加深
+html[data-app-theme='ink'] .app-top-menu-popup .ant-menu-item-selected {
+  color: var(--text-primary);
+  background-color: rgba(var(--fg-rgb), 0.06);
+}
+
+// 绯红也不按分组上色，选中项统一用品牌色
+html[data-app-theme='crimson'] .app-top-menu-popup .ant-menu-item-selected {
+  background-color: var(--accent-bg);
+  color: var(--accent);
+}

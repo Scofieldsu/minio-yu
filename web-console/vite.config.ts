@@ -1,26 +1,31 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import path from 'path'
+import { defineApplicationConfig } from '@vben/vite-config';
 
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
+// 开发时把接口转发到本机运行的 minio-yu，可用 VITE_PROXY_TARGET 覆盖
+const proxyTarget = process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:9201';
+
+export default defineApplicationConfig({
+  overrides: {
+    optimizeDeps: {
+      include: [
+        'echarts/core',
+        'echarts/charts',
+        'echarts/components',
+        'echarts/renderers',
+        'qrcode',
+        '@iconify/iconify',
+        'ant-design-vue/es/locale/zh_CN',
+        'ant-design-vue/es/locale/en_US',
+      ],
     },
-  },
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:9101',
-        changeOrigin: true,
+    server: {
+      proxy: {
+        '/api': { target: proxyTarget, changeOrigin: true, ws: true },
+        '/ws': { target: proxyTarget, changeOrigin: true, ws: true },
+      },
+      open: true, // 项目启动后，自动打开
+      warmup: {
+        clientFiles: ['./index.html', './src/{views,components}/*'],
       },
     },
   },
-  build: {
-    outDir: '../pkg/yuconsoleassets/dist',
-    // Note: intentionally not setting emptyOutDir to preserve .gitkeep
-    // The Makefile cleans the dist folder before building
-  },
-})
+});

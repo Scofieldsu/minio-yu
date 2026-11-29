@@ -1,0 +1,110 @@
+// 中心页标签：未选中为中性描边，图标带模块色；选中项用模块色填充。
+// 模块色由页面根节点的 --tab-hue / --tab-hue-text / --tab-hue-rgb 提供（moduleHue.ts）
+.flow-tabs {
+  :deep(.ant-tabs-nav) {
+    margin-bottom: 12px;
+
+    &::before {
+      border-bottom: 1px solid rgba(var(--fg-rgb), 0.12);
+    }
+  }
+
+  :deep(.ant-tabs-ink-bar) {
+    display: none;
+  }
+
+  :deep(.ant-tabs-tab),
+  :deep(.ant-tabs-tab + .ant-tabs-tab) {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  :deep(.ant-tabs-tabpane-active) {
+    animation: module-pane-in 160ms ease-out;
+  }
+}
+
+.menu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  transition:
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+  border: 1px solid rgba(var(--fg-rgb), 0.12);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-weight: 600;
+  line-height: 1.2;
+
+  :deep(.anticon) {
+    color: var(--tab-hue-text);
+  }
+}
+
+:deep(.ant-tabs-tab:not(.ant-tabs-tab-active):hover) .menu-chip {
+  border-color: rgba(var(--tab-hue-rgb), 0.45);
+  background: rgba(var(--tab-hue-rgb), 0.06);
+  color: var(--tab-hue-text);
+}
+
+:deep(.ant-tabs-tab-active) .menu-chip {
+  border-color: var(--tab-hue);
+  background: var(--tab-hue);
+  color: #fff;
+
+  .anticon {
+    color: inherit;
+  }
+}
+
+// 绯红：不填色、不描边，灰字标签；选中项绯红字 + 压在分隔线上的 2px 绯红下划线。
+// 前缀要接在 .flow-tabs 上：scoped 会把 [data-v] 加到 :deep 前一个选择器，接在 html 上就匹配不到了
+html[data-app-theme='crimson'] .flow-tabs {
+  .menu-chip {
+    padding: 9px 14px;
+    border-radius: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+
+    :deep(.anticon) {
+      color: var(--text-muted);
+    }
+  }
+
+  :deep(.ant-tabs-tab:not(.ant-tabs-tab-active):hover) .menu-chip {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-primary);
+  }
+
+  :deep(.ant-tabs-tab-active) .menu-chip {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: inset 0 -2px 0 var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+
+    .anticon {
+      color: inherit;
+    }
+  }
+}
+
+@keyframes module-pane-in {
+  from {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
