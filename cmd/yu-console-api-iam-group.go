@@ -27,11 +27,11 @@ import (
 
 // yuGroupInfo 带计数的组信息
 type yuGroupInfo struct {
-	Name        string    `json:"name"`
-	Status      string    `json:"status"`
-	Members     []string  `json:"members"`
-	Policy      string    `json:"policy"`
-	MemberCount int       `json:"memberCount"`
+	Name        string   `json:"name"`
+	Status      string   `json:"status"`
+	Members     []string `json:"members"`
+	Policy      string   `json:"policy"`
+	MemberCount int      `json:"memberCount"`
 }
 
 // GET    /api/v1/yu/groups                列表（带详情）

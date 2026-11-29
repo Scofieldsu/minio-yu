@@ -7,6 +7,8 @@
   "policies": "策略",
   "accessKeys": "访问密钥",
   "system": "系统",
-  "config": "MinIO 配置",
-  "tokens": "样式参考"
+  "config": "系统配置",
+  "tokens": "样式参考",
+  "setup": "初始化",
+  "service": "服务管理"
 }

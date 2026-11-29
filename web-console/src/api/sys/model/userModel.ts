@@ -35,4 +35,6 @@ export interface GetUserInfoModel {
   avatar: string;
   // 介绍
   desc?: string;
+  // 登录后的首页，缺省为 PageEnum.BASE_HOME
+  homePath?: string;
 }

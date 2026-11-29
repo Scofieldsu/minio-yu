@@ -62,6 +62,19 @@ export const PUBLIC_SHARE_ROUTE: AppRouteRecordRaw = {
   },
 };
 
+// 首次运行的初始化向导：不进布局、免登录（只在启动器未初始化时可进，见 permissionGuard）
+export const SETUP_ROUTE: AppRouteRecordRaw = {
+  path: '/setup',
+  name: 'Setup',
+  component: () => import('@/views/setup/index.vue'),
+  meta: {
+    title: 'routes.yu.setup',
+    ignoreAuth: true,
+    hideBreadcrumb: true,
+    hideMenu: true,
+  },
+};
+
 export const ERROR_LOG_ROUTE: AppRouteRecordRaw = {
   path: '/error-log',
   name: 'ErrorLog',

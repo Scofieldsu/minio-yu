@@ -2,7 +2,8 @@ import type { AppRouteModule } from '@/router/types';
 import { LAYOUT } from '@/router/constant';
 import { RoleEnum } from '@/enums/roleEnum';
 
-const roles = [RoleEnum.ADMIN];
+// 服务管理只需启动器会话；配置页上半部（config.env）要启动器会话，下半部（MinIO 运行时配置）要 ADMIN
+const roles = [RoleEnum.ADMIN, RoleEnum.LAUNCHER];
 
 const system: AppRouteModule = {
   path: '/system',
@@ -17,6 +18,16 @@ const system: AppRouteModule = {
     roles,
   },
   children: [
+    {
+      path: 'service',
+      name: 'ServiceManage',
+      component: () => import('@/views/system/service/index.vue'),
+      meta: {
+        title: 'routes.yu.service',
+        icon: 'ant-design:cloud-sync-outlined',
+        roles: [RoleEnum.LAUNCHER],
+      },
+    },
     {
       path: 'config',
       name: 'MinioConfig',

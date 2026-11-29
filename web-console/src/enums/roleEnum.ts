@@ -4,4 +4,6 @@ export enum RoleEnum {
   USER = 'user',
   // 启动时配置的根账号
   ROOT = 'root',
+  // 持有启动器会话（以管理员账号登录 minio-yu 启动器），可管理服务与 config.env
+  LAUNCHER = 'launcher',
 }

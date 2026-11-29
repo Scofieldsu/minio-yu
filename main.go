@@ -26,8 +26,13 @@ import (
 	_ "github.com/minio/minio/internal/init"
 
 	minio "github.com/minio/minio/cmd"
+	"github.com/minio/minio/internal/yulauncher"
 )
 
 func main() {
+	// 不带参数或 run/setup/service 等命令由启动器处理，其余（如 server）照常交给 minio。
+	if code, handled := yulauncher.Main(os.Args); handled {
+		os.Exit(code)
+	}
 	minio.Main(os.Args)
 }

@@ -191,8 +191,12 @@ export const usePermissionStore = defineStore({
             const bo = b.meta?.orderNo ?? b.orderNo ?? 0;
             return ao - bo;
           });
-          // 设置菜单列表
-          this.setStaticMenuList(staticMenuList);
+          // 设置菜单列表（父级角色不符时整组去掉，不因子项无 roles 而保留空分组）
+          const byRole = (list: Menu[]): Menu[] =>
+            list
+              .filter((m) => routeFilter(m as unknown as AppRouteRecordRaw))
+              .map((m) => (m.children ? { ...m, children: byRole(m.children) } : m));
+          this.setStaticMenuList(byRole(staticMenuList));
           // 对非一级路由进行过滤
           routes = filter(asyncRoutes, routeFilter);
           // 对一级路由根据角色权限过滤

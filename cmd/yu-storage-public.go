@@ -21,13 +21,13 @@ import (
 	"context"
 	"crypto/sha256"
 	"net/http"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/minio/minio-go/v7"
+	"github.com/minio/minio/pkg/yuconsoleassets"
 )
 
 const (
@@ -35,7 +35,7 @@ const (
 	yuShareCookieDays = 30
 )
 
-var yuShareCodeRe = regexp.MustCompile(`^[A-Za-z0-9]{1,32}$`)
+var yuShareCodeRe = yuconsoleassets.ShareCodeRe
 
 type yuShareRow struct {
 	Key          string     `json:"key"`

@@ -5,17 +5,21 @@
         v-model:value="keyword"
         size="small"
         allow-clear
-        placeholder="搜索日志"
+        :placeholder="t('yu.logViewer.search')"
         class="lv-search"
       />
-      <a-checkbox v-model:checked="errorsOnly">只看错误</a-checkbox>
-      <span class="lv-count">{{ shown.length }} / {{ lines.length }} 行</span>
+      <a-checkbox v-model:checked="errorsOnly">{{ t('yu.logViewer.errorsOnly') }}</a-checkbox>
+      <span class="lv-count">{{
+        t('yu.logViewer.count', { shown: shown.length, total: lines.length })
+      }}</span>
       <span class="lv-grow"></span>
       <slot name="extra"></slot>
-      <a-button size="small" :disabled="!text" @click="copy">复制</a-button>
+      <a-button size="small" :disabled="!text" @click="copy">{{ t('yu.logViewer.copy') }}</a-button>
     </div>
     <div ref="box" class="lv-body" :style="{ height }" @scroll="onScroll">
-      <div v-if="!shown.length" class="lv-empty">{{ lines.length ? '没有匹配的行' : placeholder }}</div>
+      <div v-if="!shown.length" class="lv-empty">
+        {{ lines.length ? t('yu.logViewer.noMatch') : placeholder || t('yu.logViewer.empty') }}
+      </div>
       <div v-for="row in shown" :key="row.no" class="lv-line" :class="row.level">
         <span class="lv-no">{{ row.no }}</span>
         <span class="lv-text">
@@ -32,6 +36,7 @@
 <script lang="ts" setup>
   import { computed, nextTick, ref, watch } from 'vue';
   import { message } from 'ant-design-vue';
+  import { useI18n } from '@/hooks/web/useI18n';
 
   const props = withDefaults(
     defineProps<{
@@ -41,8 +46,10 @@
       toolbar?: boolean;
       autoScroll?: boolean;
     }>(),
-    { height: '420px', placeholder: '暂无日志', toolbar: true, autoScroll: true },
+    { height: '420px', placeholder: '', toolbar: true, autoScroll: true },
   );
+
+  const { t } = useI18n();
 
   const ERROR_RE = /\b(error|exception|traceback|fatal|critical|failed)\b|失败|错误|异常|✗/i;
   const WARN_RE = /\b(warn|warning)\b|警告/i;
@@ -93,9 +100,9 @@
   async function copy() {
     try {
       await navigator.clipboard.writeText(props.text);
-      message.success('已复制日志');
+      message.success(t('yu.logViewer.copied'));
     } catch {
-      message.warning('复制失败，请手动选择');
+      message.warning(t('yu.logViewer.copyFailed'));
     }
   }
 </script>

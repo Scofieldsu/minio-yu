@@ -7,6 +7,8 @@
   "policies": "Policies",
   "accessKeys": "Access Keys",
   "system": "System",
-  "config": "MinIO Config",
-  "tokens": "Design Tokens"
+  "config": "Configuration",
+  "tokens": "Design Tokens",
+  "setup": "Setup",
+  "service": "Service"
 }

@@ -81,8 +81,7 @@
                 size="small"
                 type="text"
                 :disabled="record.expired"
-                :href="record.url"
-                target="_blank"
+                @click="openWindow(record.url, { target: '_blank' })"
               >
                 <ExportOutlined />
               </a-button>
@@ -106,6 +105,7 @@
 <script setup lang="ts">
   import { computed, reactive } from 'vue';
   import { message } from 'ant-design-vue';
+  import { openWindow } from '@/utils';
   import {
     CopyOutlined,
     DeleteOutlined,
@@ -160,7 +160,11 @@
   function copy(rec: ShareRecord) {
     copyText(
       rec.password
-        ? t('yu.storage.share.copyText', { title: shareTitle(rec), url: rec.url, code: rec.password })
+        ? t('yu.storage.share.copyText', {
+            title: shareTitle(rec),
+            url: rec.url,
+            code: rec.password,
+          })
         : rec.url,
       t('yu.common.copied'),
     );

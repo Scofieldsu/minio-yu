@@ -1,6 +1,11 @@
 import type { AppRouteRecordRaw, AppRouteModule } from '@/router/types';
 
-import { PAGE_NOT_FOUND_ROUTE, PUBLIC_SHARE_ROUTE, REDIRECT_ROUTE } from '@/router/routes/basic';
+import {
+  PAGE_NOT_FOUND_ROUTE,
+  PUBLIC_SHARE_ROUTE,
+  REDIRECT_ROUTE,
+  SETUP_ROUTE,
+} from '@/router/routes/basic';
 
 import { mainOutRoutes } from './mainOut';
 import { PageEnum } from '@/enums/pageEnum';
@@ -43,6 +48,7 @@ export const LoginRoute: AppRouteRecordRaw = {
 export const basicRoutes = [
   LoginRoute,
   RootRoute,
+  SETUP_ROUTE,
   PUBLIC_SHARE_ROUTE,
   ...mainOutRoutes,
   REDIRECT_ROUTE,
