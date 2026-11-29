@@ -41,6 +41,8 @@ func handleYuAPI(w http.ResponseWriter, r *http.Request) {
 
 	path := r.URL.Path
 	switch {
+	case path == "/api/v1/yu/whoami":
+		yuHandleWhoami(w, r, mc)
 	case strings.HasPrefix(path, "/api/v1/yu/users"):
 		yuHandleUsers(w, r, mc)
 	case strings.HasPrefix(path, "/api/v1/yu/groups"):
