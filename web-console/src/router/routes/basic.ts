@@ -49,6 +49,19 @@ export const REDIRECT_ROUTE: AppRouteRecordRaw = {
   ],
 };
 
+// 公开分享页：不进布局、免登录（后端把 /s/<code> 302 到 /#/s/<code>）
+export const PUBLIC_SHARE_ROUTE: AppRouteRecordRaw = {
+  path: '/s/:code',
+  name: 'PublicShare',
+  component: () => import('@/views/share/index.vue'),
+  meta: {
+    title: 'yu.share.title',
+    ignoreAuth: true,
+    hideBreadcrumb: true,
+    hideMenu: true,
+  },
+};
+
 export const ERROR_LOG_ROUTE: AppRouteRecordRaw = {
   path: '/error-log',
   name: 'ErrorLog',

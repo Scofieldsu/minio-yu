@@ -1,5 +1,6 @@
 {
   "dashboard": "概览",
+  "storage": "文件存储",
   "iam": "访问控制",
   "users": "用户",
   "groups": "组",

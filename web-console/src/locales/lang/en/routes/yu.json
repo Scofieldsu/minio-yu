@@ -1,5 +1,6 @@
 {
   "dashboard": "Overview",
+  "storage": "File Storage",
   "iam": "Access Control",
   "users": "Users",
   "groups": "Groups",

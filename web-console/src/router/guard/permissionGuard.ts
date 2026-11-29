@@ -9,6 +9,9 @@ const LOGIN_PATH = PageEnum.BASE_LOGIN;
 
 const whitePathList: PageEnum[] = [LOGIN_PATH];
 
+// 公开页面（分享页）：登录与否都直接放行，也不拉用户信息（会话过期时 401 会触发登出跳转）
+const publicPrefixList = ['/s/'];
+
 export function createPermissionGuard(router: Router) {
   const userStore = useUserStoreWithOut();
   const permissionStore = usePermissionStoreWithOut();
@@ -16,7 +19,10 @@ export function createPermissionGuard(router: Router) {
     const token = userStore.getToken;
 
     // 白名单直接放行
-    if (whitePathList.includes(to.path as PageEnum)) {
+    if (
+      whitePathList.includes(to.path as PageEnum) ||
+      publicPrefixList.some((p) => to.path.startsWith(p))
+    ) {
       next();
       return;
     }
