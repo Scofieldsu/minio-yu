@@ -1,5 +1,14 @@
 <template>
-  <div class="page">
+  <div v-if="quitted" class="page">
+    <a-card class="theme-card">
+      <a-result
+        status="success"
+        :title="t('yu.service.quitDone')"
+        :sub-title="t('yu.service.quitDoneHint')"
+      />
+    </a-card>
+  </div>
+  <div v-else class="page">
     <a-alert
       v-if="needRelogin"
       type="info"
@@ -75,6 +84,17 @@
             </a-button>
             <a-button :disabled="busy" :loading="action === 'restart'" @click="doRestart">
               <RedoOutlined />{{ t('yu.service.restart') }}
+            </a-button>
+            <a-button
+              v-if="st.mode === 'desktop'"
+              class="quit-btn"
+              type="text"
+              danger
+              :disabled="!!action"
+              :loading="action === 'quit'"
+              @click="doQuit"
+            >
+              <LogoutOutlined />{{ t('yu.service.quit') }}
             </a-button>
           </div>
         </template>
@@ -164,6 +184,7 @@
     ExportOutlined,
     FileTextOutlined,
     LinkOutlined,
+    LogoutOutlined,
     PauseCircleOutlined,
     PlayCircleOutlined,
     PoweroffOutlined,
@@ -182,6 +203,7 @@
     getLauncherStatus,
     launcherError,
     launcherPing,
+    quitLauncher,
     restartMinio,
     setAutostart,
     startMinio,
@@ -198,7 +220,8 @@
 
   const st = ref<LauncherStatus>();
   const refreshing = ref(false);
-  const action = ref<'' | 'start' | 'stop' | 'restart' | 'autostart'>('');
+  const action = ref<'' | 'start' | 'stop' | 'restart' | 'autostart' | 'quit'>('');
+  const quitted = ref(false);
   const busy = computed(() => !!action.value || st.value?.state === 'stopping');
 
   // 只持有启动器会话（登录时 minio 未运行）：服务起来后需要重新登录才能用文件存储
@@ -297,6 +320,26 @@
           },
           t('yu.service.restarted'),
         ),
+    });
+  }
+
+  function doQuit() {
+    createConfirm({
+      iconType: 'warning',
+      title: t('yu.service.quitTitle'),
+      content: t('yu.service.quitConfirm'),
+      onOk: async () => {
+        action.value = 'quit';
+        try {
+          await quitLauncher();
+          quitted.value = true;
+          stopLive();
+        } catch (err) {
+          createMessage.error(launcherError(err)?.error || errMsg(err));
+        } finally {
+          action.value = '';
+        }
+      },
     });
   }
 
@@ -400,12 +443,13 @@
     timer = window.setInterval(() => !document.hidden && refresh(), 3000);
     openLogs();
   });
-  onUnmounted(() => {
+  function stopLive() {
     stopped = true;
     clearInterval(timer);
     clearTimeout(flushTimer);
     es?.close();
-  });
+  }
+  onUnmounted(stopLive);
 </script>
 
 <style lang="less" scoped>
@@ -506,6 +550,10 @@
     .anticon {
       margin-right: 4px;
     }
+  }
+
+  .quit-btn {
+    margin-left: auto;
   }
 
   .links {

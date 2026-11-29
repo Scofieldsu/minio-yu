@@ -93,6 +93,14 @@ func (s *Server) serveAPI(w http.ResponseWriter, r *http.Request) {
 		}
 	case "/autostart":
 		s.handleAutostart(w, r)
+	case "/quit":
+		if allow(w, r, http.MethodPost) {
+			if err := s.b.Quit(); err != nil {
+				writeBackendError(w, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+		}
 	case "/config":
 		s.handleConfig(w, r)
 	case "/logs":

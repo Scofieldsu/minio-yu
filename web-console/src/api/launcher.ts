@@ -157,6 +157,8 @@ export const setAutostart = (enabled: boolean) =>
     .put<AutostartResult>('/autostart', { enabled }, { timeout: 5 * 60_000 })
     .then((r) => r.data);
 
+export const quitLauncher = () => launcherHttp.post('/quit', {}).then(() => undefined);
+
 export const getLauncherConfig = () =>
   launcherHttp.get<LauncherConfigView>('/config').then((r) => r.data);
 export const previewLauncherConfig = (fields: LauncherFields) =>

@@ -87,6 +87,16 @@ func (a *App) Start() error {
 
 func (a *App) Stop(ctx context.Context) error { return a.mgr.Stop(ctx) }
 
+var errNotDesktop = &web.Error{Status: http.StatusConflict, Code: "not_desktop", Msg: "只有桌面程序可以从网页退出"}
+
+func (a *App) Quit() error {
+	if a.mode != ModeDesktop {
+		return errNotDesktop
+	}
+	time.AfterFunc(300*time.Millisecond, a.RequestQuit)
+	return nil
+}
+
 // Restart 重启 minio；Web 地址在配置里改过时，随后切换 Web 入口。
 func (a *App) Restart(ctx context.Context) (web.RestartResult, error) {
 	cfg := a.config()

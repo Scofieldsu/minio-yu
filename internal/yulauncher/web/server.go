@@ -60,6 +60,8 @@ type Backend interface {
 	PreviewConfig(f config.Fields) (string, error)
 	SaveConfig(f config.Fields) (SaveResult, error)
 	Logs() LogSource
+	// Quit 退出桌面实例（稍后退出，先让响应写出）；其他运行方式返回错误。
+	Quit() error
 }
 
 // LogSource 提供最近日志与实时订阅。

@@ -74,6 +74,8 @@ type fakeBackend struct {
 	saveErr      error
 	autostartErr error
 	started      bool
+	quitErr      error
+	quitCalls    int
 }
 
 func newFake() *fakeBackend {
@@ -123,6 +125,7 @@ func (f *fakeBackend) SaveConfig(config.Fields) (SaveResult, error) {
 	return SaveResult{RestartRequired: true}, f.saveErr
 }
 func (f *fakeBackend) Logs() LogSource { return f.logs }
+func (f *fakeBackend) Quit() error     { f.quitCalls++; return f.quitErr }
 
 var testAssets = fstest.MapFS{
 	"index.html":    {Data: []byte("<html>spa</html>")},
@@ -508,6 +511,36 @@ func TestAutostartElevationCancelled(t *testing.T) {
 	rec := do(t, s, "PUT", "/api/launcher/autostart", map[string]bool{"enabled": true}, withCookie(c))
 	if rec.Code != http.StatusConflict || errCode(t, rec) != "elevation_cancelled" {
 		t.Fatalf("autostart = %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestQuit(t *testing.T) {
+	b := newFake()
+	s := newTestServer(b)
+	if rec := do(t, s, "POST", "/api/launcher/quit", map[string]any{}); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("quit without session = %d", rec.Code)
+	}
+	c := login(t, s)
+	if rec := do(t, s, "POST", "/api/launcher/quit", nil, withCookie(c)); rec.Code != http.StatusUnsupportedMediaType {
+		t.Fatalf("quit without JSON = %d", rec.Code)
+	}
+	if rec := do(t, s, "GET", "/api/launcher/quit", nil, withCookie(c)); rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("GET quit = %d", rec.Code)
+	}
+	if b.quitCalls != 0 {
+		t.Fatalf("rejected requests must not quit, calls = %d", b.quitCalls)
+	}
+
+	b.quitErr = &Error{Status: http.StatusConflict, Code: "not_desktop", Msg: "x"}
+	rec := do(t, s, "POST", "/api/launcher/quit", map[string]any{}, withCookie(c))
+	if rec.Code != http.StatusConflict || errCode(t, rec) != "not_desktop" {
+		t.Fatalf("quit outside desktop mode = %d %s", rec.Code, rec.Body)
+	}
+
+	b.quitErr = nil
+	rec = do(t, s, "POST", "/api/launcher/quit", map[string]any{}, withCookie(c))
+	if rec.Code != http.StatusOK || b.quitCalls != 2 {
+		t.Fatalf("quit = %d %s, calls = %d", rec.Code, rec.Body, b.quitCalls)
 	}
 }
 
