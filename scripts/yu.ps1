@@ -525,10 +525,16 @@ function Invoke-YuServiceStart {
         Write-Step "服务尚未安装：先安装并启动，开机自启保持关闭（可用 $(Get-Hint AutostartToggle) 打开）"
         $code = Invoke-ExeService install
         if ($code) { return $code }
-        return (Invoke-ExeService disable)
+        $code = Invoke-ExeService disable
+    } elseif ($st.Running) {
+        Write-OK '系统服务已在运行'
+        return 0
+    } else {
+        $code = Invoke-ExeService start
     }
-    if ($st.Running) { Write-OK '系统服务已在运行'; return 0 }
-    Invoke-ExeService start
+    if ($code) { return $code }
+    Write-OK "系统服务已启动：$(Get-ConfiguredUrl)"
+    0
 }
 
 function Invoke-YuServiceStop {
@@ -536,13 +542,19 @@ function Invoke-YuServiceStop {
     $st = Get-ServiceState
     if (-not $st) { Write-Fail '系统服务未安装'; return 1 }
     if (-not $st.Running) { Write-OK '系统服务已是停止状态'; return 0 }
-    Invoke-ExeService stop
+    $code = Invoke-ExeService stop
+    if ($code) { return $code }
+    Write-OK '系统服务已停止'
+    0
 }
 
 function Invoke-YuServiceRestart {
     if (-not (Test-ExeBuilt)) { return 1 }
     if (-not (Get-ServiceState)) { Write-Fail '系统服务未安装'; return 1 }
-    Invoke-ExeService restart
+    $code = Invoke-ExeService restart
+    if ($code) { return $code }
+    Write-OK "系统服务已重启：$(Get-ConfiguredUrl)"
+    0
 }
 
 function Invoke-YuServiceStatus {

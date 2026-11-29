@@ -746,14 +746,14 @@ yu_ServiceStart() {
   if [ "$SVC_INSTALLED" = 0 ]; then
     step "服务尚未安装：先安装并启动，开机自启保持关闭（可用 $(hint AutostartToggle) 打开）"
     exe_service install || return
-    exe_service disable
-    return
-  fi
-  if [ "$SVC_RUNNING" = 1 ]; then
+    exe_service disable || return
+  elif [ "$SVC_RUNNING" = 1 ]; then
     ok '系统服务已在运行'
     return 0
+  else
+    exe_service start || return
   fi
-  exe_service start
+  ok "系统服务已启动：$(configured_url)"
 }
 
 yu_ServiceStop() {
@@ -767,7 +767,8 @@ yu_ServiceStop() {
     ok '系统服务已是停止状态'
     return 0
   fi
-  exe_service stop
+  exe_service stop || return
+  ok '系统服务已停止'
 }
 
 yu_ServiceRestart() {
@@ -777,7 +778,8 @@ yu_ServiceRestart() {
     fail '系统服务未安装'
     return 1
   fi
-  exe_service restart
+  exe_service restart || return
+  ok "系统服务已重启：$(configured_url)"
 }
 
 yu_ServiceStatus() {
