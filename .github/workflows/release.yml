@@ -87,16 +87,18 @@ jobs:
         shell: powershell
         run: .\scripts\build-release.ps1 -Version $env:VERSION -SkipWeb -Targets windows
 
+      # powershell 步骤的脚本内容只能用 ASCII：runner 把脚本存成无 BOM 的 UTF-8，
+      # Windows PowerShell 5.1 按 cp1252 读取，中文字节里的 0x93/0x94 会被当成引号导致解析失败
       - name: 冒烟测试
         shell: powershell
         run: |
           $exe = "dist\$env:VERSION\minio-yu-$env:VERSION-windows-amd64.exe"
           $out = (& $exe version | Out-String).Trim()
           $out
-          if ($out -ne "minio-yu $env:VERSION (windows/amd64)") { throw "version 输出不符：$out" }
+          if ($out -ne "minio-yu $env:VERSION (windows/amd64)") { throw "unexpected version output: $out" }
           $info = (Get-Item $exe).VersionInfo
           "ProductName=$($info.ProductName) ProductVersion=$($info.ProductVersion) FileVersion=$($info.FileVersion)"
-          if ($info.ProductVersion -ne $env:VERSION) { throw '缺少版本信息资源' }
+          if ($info.ProductVersion -ne $env:VERSION) { throw 'missing version resource' }
 
       - name: Go 测试
         run: go test ./internal/yulauncher/... ./scripts/winres/...
@@ -104,7 +106,7 @@ jobs:
       - name: 脚本测试（Pester）
         shell: powershell
         run: |
-          # 测试用 Pester 3/4 的写法（Should Be），固定装 4.x
+          # Tests use Pester 3/4 syntax (Should Be), so pin 4.x
           Install-Module Pester -RequiredVersion 4.10.1 -Force -SkipPublisherCheck -Scope CurrentUser
           Import-Module Pester -RequiredVersion 4.10.1
           Invoke-Pester -Script scripts\tests\build-release.Tests.ps1, scripts\tests\yu.Tests.ps1 -EnableExit
