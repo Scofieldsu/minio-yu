@@ -300,7 +300,7 @@ function Update-Status {
     if (-not $info) {
         $dot.ForeColor = $cMuted
         $stateText.Text = '未运行'
-        $detailText.Text = '可以点「构建并运行」或「启动服务」'
+        $detailText.Text = if (Test-Path -LiteralPath (Join-Path $HomeDir 'config.env')) { '可以点「构建并运行」或「启动服务」' } else { '首次使用：点「构建并运行」后在浏览器里初始化' }
     } elseif (-not $info.initialized) {
         $dot.ForeColor = $cInfo
         $stateText.Text = '等待初始化'
