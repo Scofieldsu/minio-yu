@@ -10,6 +10,7 @@
 文件管理与预览、分享链接、回收站、用户权限、服务启停，全部在浏览器里完成。
 
 [![Release](https://img.shields.io/github/v/release/Scofieldsu/minio-yu?include_prereleases&sort=semver)](https://github.com/Scofieldsu/minio-yu/releases)
+[![Downloads](https://img.shields.io/github/downloads/Scofieldsu/minio-yu/total)](https://github.com/Scofieldsu/minio-yu/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue)](#快速开始)
 [![Go](https://img.shields.io/badge/Go-1.24%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![Vue](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white)](web-console/package.json)
